@@ -18,3 +18,10 @@ RUN pip install --no-cache-dir \
     "apache-airflow==${AIRFLOW_VERSION}" \
     "pyspark==3.5.3" \
     "delta-spark==3.2.1"
+
+# Cache dos pacotes Java do Spark (volume spark-ivy do compose.pipeline.yml). A pasta precisa existir na imagem com
+# dono airflow: se não existir, o Docker cria o volume com dono root, o Spark não consegue baixar os pacotes e para
+# com JAVA_GATEWAY_EXITED.
+USER root
+RUN mkdir -p /home/airflow/.ivy2 && chown -R airflow:0 /home/airflow/.ivy2
+USER airflow
