@@ -73,7 +73,8 @@ volta cada CSV gravado para conferir a quantidade de linhas e calcular o novo wa
 | `pipeline/03_landing.py` | Ingestão incremental Neon → Landing |
 | `pipeline/04_bronze.py` | Landing → Bronze (Delta, append, só execuções novas) |
 | `pipeline/05_silver.py` | Bronze → Silver (tipagem, limpeza, qualidade, deduplicação e MERGE) |
-| `dags/amrec_pipeline.py` | A DAG do pipeline (tarefas `landing` e `bronze`) |
+| `pipeline/08_testes_gold.py` | Testes da Gold, só leitura (ver [Testes da Gold](#testes-da-gold)) |
+| `dags/amrec_pipeline.py` | A DAG do pipeline, da `landing` aos testes da Gold |
 
 Os pacotes Java do Spark (Delta, `hadoop-azure` e o driver do PostgreSQL) são baixados do Maven Central na primeira
 execução e ficam guardados no volume `spark-ivy`.
@@ -113,6 +114,11 @@ O teste tem que terminar com `OK: Neon, Spark, Delta e Azure Data Lake Storage f
 Depois de alterar o `.env` ou o `.env.neon`, recrie o contêiner para ele ler os arquivos de novo:
 `docker compose -f compose.pipeline.yml up -d --force-recreate`.
 
+Se o teste parar com `JAVA_GATEWAY_EXITED`, o volume `spark-ivy` foi criado com dono `root` e o Spark não consegue
+baixar os pacotes. O Dockerfile já cria a pasta com o dono certo, mas um volume criado antes dessa correção continua com
+o dono antigo. Para corrigir sem apagar nada:
+`docker compose -f compose.pipeline.yml exec -u root airflow chown -R airflow:0 /home/airflow/.ivy2`.
+
 ### Airflow
 
 O painel fica em <http://localhost:8080>, com o usuário `admin`. A senha é gerada pelo próprio Airflow:
@@ -125,8 +131,10 @@ A DAG `amrec_pipeline` tem, por enquanto, a tarefa `landing`. As próximas camad
 `dags/amrec_pipeline.py`, na ordem de execução, conforme forem adaptadas:
 
 ```text
-landing → bronze → silver → gold_dimensoes → gold_fatos
+landing → bronze → silver → gold_dimensoes → gold_fatos → testes_gold
 ```
+
+![DAG amrec_pipeline no Airflow, com as 6 tarefas](img/azure/airflow_dag.png)
 
 | Configuração | Valor | Motivo |
 | --- | --- | --- |
@@ -211,3 +219,68 @@ docker compose -f compose.pipeline.yml exec airflow python /opt/airflow/pipeline
 **Se uma conferência de qualidade falhar** (valor que não converte para o tipo ou chave nula), a execução para com a tabela e a
 coluna no erro e nada é gravado para ela. Corrija a causa e rode de novo: o controle só é gravado depois do MERGE, e o MERGE
 não duplica linhas.
+
+## Testes da Gold
+
+O `pipeline/08_testes_gold.py` adapta os testes da Gold feitos no Databricks (issue #55) e roda como última tarefa da DAG
+(`testes_gold`), depois da `gold_fatos`. Ele só lê o lake, e cada teste conta as linhas com problema:
+
+| Situação | Quando |
+| --- | --- |
+| `OK` | Nenhuma linha com problema |
+| `FALHOU` | Erro no pipeline ou na Gold. No fim, o script para com erro e a tarefa fica vermelha no Airflow |
+| `AVISO` | Característica dos dados, e não erro do pipeline. Aparece no resultado, mas não para a execução |
+
+| Grupo | O que confere |
+| --- | --- |
+| Pipeline | Toda execução da Landing chegou à Bronze e à Silver (tabelas de `controle/`); o watermark do `controle_gold` alcançou o último `_processado_silver_em`; as 5 tabelas da Silver lidas pela Gold têm uma linha por chave |
+| Estrutura | As 8 tabelas da Gold existem com as colunas do modelo |
+| Dimensões | `sk` única (aqui ela é calculada no `06`, e não mais pela coluna de identidade); uma versão atual por chave; versões contínuas de 1900-01-01 a 9999-12-31; versão atual igual à Silver; 12 municípios; membro `-1`; áreas e grupos válidos; `dim_data` com os 1.461 dias |
+| Fato | Um registro por empenho; mesmos empenhos, valores e anulações da Silver; empenhado = original − anulado; colunas obrigatórias preenchidas; cada `sk` aponta para a versão da dimensão válida na data de emissão |
+| População | Uma população por município e ano, de 2023 a 2026 |
+| Agregados | As tabelas `agg_` têm a mesma quantidade e o mesmo empenhado que o fato em cada município e ano; os grupos e as áreas somam o total |
+| Indicadores | Os 4 indicadores calculados pela `agg_empenhado_municipio_ano` e direto pelo fato dão o mesmo valor em todos os anos |
+
+Os dois avisos são o empenho com anulações maiores que o valor original (empenhado negativo) e o empenho do Atende.net com
+função ou anulação, o que contrariaria as regras de negócio da [Camada Gold](gold.md#regras-de-negocio).
+
+**Como executar:** pela DAG, na tarefa `testes_gold`, ou direto no contêiner:
+
+```bash
+docker compose -f compose.pipeline.yml exec airflow python /opt/airflow/pipeline/08_testes_gold.py
+```
+
+O fim do log mostra os 4 indicadores de cada ano, a tabela com todos os testes e o resumo
+(`59 testes: X OK, Y falharam, Z aviso(s)`).
+
+**Resultado no Azure (28/11/2026):** com a Gold carregada pelo `06` e pelo `07` em 27/11, **59 testes, 58 OK, 0 falharam e 1
+aviso**, o mesmo resultado do Databricks. O aviso é o empenho com anulações maiores que o valor original, que já vem assim do
+portal.
+
+![Resultado do 08_testes_gold no Azure](img/azure/testes_gold_azure.png)
+
+### Teste com UPDATE no Neon (SCD tipo 2 e carga incremental)
+
+Em 28/11/2026, a data de coleta de Treviso foi alterada na origem e o pipeline rodou do `03` ao `08`:
+
+```sql
+UPDATE origem.municipio SET data_coleta = current_date WHERE ibge = '4218350';
+```
+
+A Landing leu só a linha alterada (`municipio`, 1 linha), e a `dim_municipio` passou a ter duas versões de Treviso
+(horários em UTC):
+
+| `sk_municipio` | `data_coleta` | `data_inicio` | `data_fim` | `registro_atual` |
+| --- | --- | --- | --- | --- |
+| 10 | 2026-11-24 | 1900-01-01 00:00 | 2026-11-28 22:54 | falso |
+| 13 | 2026-11-28 | 2026-11-28 22:54 | 9999-12-31 00:00 | verdadeiro |
+
+A versão antiga foi fechada no momento da alteração na origem, e a nova vale a partir dele. Os testes da Gold rodaram
+no fim e passaram: 59 testes, 58 OK, 0 falharam e 1 aviso. Esse é o mesmo roteiro da demonstração da carga incremental
+(issue #68).
+
+Para conferir as versões de um município no lake:
+
+```bash
+docker compose -f compose.pipeline.yml exec airflow python -c "import sys; sys.path.insert(0, '/opt/airflow/pipeline'); from comum import criar_spark, ler, mostrar; s = criar_spark('consulta'); mostrar(ler(s, 'gold', 'dim_municipio').where(\"ibge = '4218350'\").orderBy('data_inicio'))"
+```
