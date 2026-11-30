@@ -1,4 +1,5 @@
-"""Pipeline da AMREC com o lake no Azure: ingestão Neon → Landing, Bronze, Silver e Gold (dimensões e fatos).
+"""Pipeline da AMREC com o lake no Azure: ingestão Neon → Landing, Bronze, Silver, Gold (dimensões e fatos) e
+testes da Gold.
 
 Cada tarefa roda um script de pipeline/ dentro do contêiner do Airflow (Spark em modo local). Uma tarefa só
 começa se a anterior terminou com sucesso. As camadas Bronze, Silver e Gold entram nesta lista (ETAPAS) conforme
@@ -22,6 +23,7 @@ ETAPAS = [
     ("silver", "05_silver.py"),
     ("gold_dimensoes", "06_gold_dimensoes.py"),
     ("gold_fatos", "07_gold_fatos.py"),
+    ("testes_gold", "08_testes_gold.py"),
 ]
 
 
