@@ -1,0 +1,105 @@
+table fato_empenho
+	lineageTag: 938935c8-3257-4769-a92c-0b9cde788a96
+
+	column id_empenho
+		dataType: int64
+		isHidden
+		lineageTag: fd2256a3-350b-47dd-bd0c-1aa92efab078
+		summarizeBy: none
+		sourceColumn: id_empenho
+
+	column sk_data
+		dataType: int64
+		isHidden
+		lineageTag: 7ffd11ab-8d1c-4a1f-99bf-f5fa04802004
+		summarizeBy: none
+		sourceColumn: sk_data
+
+	column sk_municipio
+		dataType: int64
+		isHidden
+		lineageTag: d8ae0294-cf56-41a6-ae71-3e97ec294c49
+		summarizeBy: none
+		sourceColumn: sk_municipio
+
+	column sk_funcao
+		dataType: int64
+		isHidden
+		lineageTag: 2059771a-9d35-4bcd-a561-e13aa576d97d
+		summarizeBy: none
+		sourceColumn: sk_funcao
+
+	column sk_elemento
+		dataType: int64
+		isHidden
+		lineageTag: f373bda5-ab1b-4f2d-8440-59870c7f6d0b
+		summarizeBy: none
+		sourceColumn: sk_elemento
+
+	column ano
+		dataType: int64
+		isHidden
+		lineageTag: f53a160c-045a-41f0-a85e-2018261b4cb6
+		summarizeBy: none
+		sourceColumn: ano
+
+	column entidade
+		dataType: string
+		lineageTag: 145a4163-8f02-429a-89aa-fd6c147ff059
+		sourceColumn: entidade
+
+	column numero
+		dataType: int64
+		isHidden
+		lineageTag: 06367197-1fa3-44c0-b54c-38711dde9beb
+		summarizeBy: none
+		sourceColumn: numero
+
+	column elemento_inferido
+		dataType: boolean
+		lineageTag: aa5babc9-a277-4e5e-94c3-27e93b53d8c9
+		sourceColumn: elemento_inferido
+
+	column valor_original
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		lineageTag: 6e4676d7-ec67-4d84-a20d-ce23bf841db3
+		summarizeBy: sum
+		sourceColumn: valor_original
+
+	column valor_anulado
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		lineageTag: 09d09a80-5a87-46fc-abdb-2ffce4dd2981
+		summarizeBy: sum
+		sourceColumn: valor_anulado
+
+	column valor_empenhado
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		lineageTag: 6876befd-5bbc-48a1-a020-331413b30736
+		summarizeBy: sum
+		sourceColumn: valor_empenhado
+
+	column _processado_gold_em
+		dataType: dateTime
+		isHidden
+		lineageTag: 28261802-be81-4b01-b9d4-e6103ff880e2
+		sourceColumn: _processado_gold_em
+
+	partition fato_empenho = m
+		mode: import
+		source =
+				let
+				    Pasta = AzureStorage.DataLake(UrlGold & "/fato_empenho/", [HierarchicalNavigation = true]),
+				    Tabela = DeltaLake.Table(Pasta)
+				in
+				    Tabela
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+

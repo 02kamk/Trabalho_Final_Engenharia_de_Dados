@@ -1,0 +1,20 @@
+relationship fato_empenho_sk_data_dim_data_sk_data
+	fromColumn: fato_empenho.sk_data
+	toColumn: dim_data.sk_data
+
+relationship fato_empenho_sk_municipio_dim_municipio_sk_municipio
+	fromColumn: fato_empenho.sk_municipio
+	toColumn: dim_municipio.sk_municipio
+
+relationship fato_empenho_sk_funcao_dim_funcao_sk_funcao
+	fromColumn: fato_empenho.sk_funcao
+	toColumn: dim_funcao.sk_funcao
+
+relationship fato_empenho_sk_elemento_dim_elemento_despesa_sk_elemento
+	fromColumn: fato_empenho.sk_elemento
+	toColumn: dim_elemento_despesa.sk_elemento
+
+relationship fato_populacao_sk_municipio_dim_municipio_sk_municipio
+	fromColumn: fato_populacao.sk_municipio
+	toColumn: dim_municipio.sk_municipio
+

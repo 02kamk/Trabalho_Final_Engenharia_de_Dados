@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "dashboard_amrec"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "2af1f688-0bc4-4fd1-b814-016a9ed327bd"
+  }
+}
