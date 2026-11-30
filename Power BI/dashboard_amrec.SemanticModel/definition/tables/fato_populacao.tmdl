@@ -1,0 +1,44 @@
+table fato_populacao
+	lineageTag: 97b212e2-86a2-441c-8334-eeae85c37851
+
+	column sk_municipio
+		dataType: int64
+		isHidden
+		lineageTag: c661911f-f907-4023-b18d-2b07a6ea15fe
+		summarizeBy: none
+		sourceColumn: sk_municipio
+
+	column ano
+		dataType: int64
+		isHidden
+		lineageTag: 0c44b674-8468-4593-81e5-410bad54b38e
+		summarizeBy: none
+		sourceColumn: ano
+
+	column populacao
+		dataType: int64
+		isHidden
+		formatString: #,0
+		lineageTag: aeb8ada0-d716-40db-a922-99b62fe1c298
+		summarizeBy: sum
+		sourceColumn: populacao
+
+	column fonte
+		dataType: string
+		isHidden
+		lineageTag: 4b571ca8-dabd-4783-b48e-4fbc109ac357
+		sourceColumn: fonte
+
+	partition fato_populacao = m
+		mode: import
+		source =
+				let
+				    Pasta = AzureStorage.DataLake(UrlGold & "/fato_populacao/", [HierarchicalNavigation = true]),
+				    Tabela = DeltaLake.Table(Pasta)
+				in
+				    Tabela
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+

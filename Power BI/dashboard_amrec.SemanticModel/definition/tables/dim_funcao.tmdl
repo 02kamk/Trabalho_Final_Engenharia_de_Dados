@@ -1,0 +1,79 @@
+table dim_funcao
+	lineageTag: 1ed1de17-15bb-41a6-82c4-57eaecc6affc
+
+	column sk_funcao
+		dataType: int64
+		isHidden
+		lineageTag: e3dfc7f4-aaa5-4f30-97de-b5b933f910b9
+		summarizeBy: none
+		sourceColumn: sk_funcao
+
+	column codigo
+		dataType: int64
+		lineageTag: 75cd6581-93ac-4998-8484-dc094d9008e2
+		summarizeBy: none
+		sourceColumn: codigo
+
+	column nome
+		dataType: string
+		lineageTag: 111c400a-c25c-44c6-8a50-931132d33bd8
+		sourceColumn: nome
+
+	column area
+		dataType: string
+		lineageTag: 7d7053d5-ca54-432f-b639-a33e285e6a84
+		sourceColumn: area
+		sortByColumn: ordem_area
+
+	column data_inicio
+		dataType: dateTime
+		isHidden
+		lineageTag: 3875595f-c886-478e-af27-65805e5d4cde
+		sourceColumn: data_inicio
+
+	column data_fim
+		dataType: dateTime
+		isHidden
+		lineageTag: c7eb45f0-3f21-4211-95d1-76d2b3a84852
+		sourceColumn: data_fim
+
+	column registro_atual
+		dataType: boolean
+		isHidden
+		lineageTag: 4e6efaff-ccda-4a77-9473-95443cb4743b
+		sourceColumn: registro_atual
+
+	column hash_atributos
+		dataType: string
+		isHidden
+		lineageTag: b6626996-72dd-4ff8-9d98-577a60224ed7
+		sourceColumn: hash_atributos
+
+	/// Ordem de exibição das áreas nos visuais (áreas nomeadas primeiro, "Outras" e "Não informada" no fim). Calculada na carga (Power Query).
+	column ordem_area
+		dataType: int64
+		isHidden
+		lineageTag: 8b28bdf7-c063-4b01-91b7-e8b009b0ecb0
+		summarizeBy: none
+		sourceColumn: ordem_area
+
+	partition dim_funcao = m
+		mode: import
+		source =
+				let
+				    Pasta = AzureStorage.DataLake(UrlGold & "/dim_funcao/", [HierarchicalNavigation = true]),
+				    Tabela = DeltaLake.Table(Pasta),
+				    OrdemDasAreas = [#"Educação" = 1, #"Saúde" = 2, Urbanismo = 3, #"Administração" = 4, Outras = 5],
+				    ComOrdem = Table.AddColumn(
+				        Tabela,
+				        "ordem_area",
+				        each Record.FieldOrDefault(OrdemDasAreas, [area], 6),
+				        Int64.Type
+				    )
+				in
+				    ComOrdem
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+

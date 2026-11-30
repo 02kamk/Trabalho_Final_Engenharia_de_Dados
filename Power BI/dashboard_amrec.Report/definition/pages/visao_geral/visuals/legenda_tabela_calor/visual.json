@@ -1,0 +1,199 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "legenda_tabela_calor",
+  "position": {
+    "x": 792,
+    "y": 650,
+    "z": 23,
+    "width": 448,
+    "height": 38,
+    "tabOrder": 23
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Cor: gasto do município em relação à mediana dos municípios na mesma área",
+                    "textStyle": {
+                      "fontSize": "8pt",
+                      "color": "#5F6B7A",
+                      "fontFamily": "Segoe UI"
+                    }
+                  }
+                ]
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "■ ",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#C9D1DB"
+                    }
+                  },
+                  {
+                    "value": "bem abaixo    ",
+                    "textStyle": {
+                      "fontSize": "8pt",
+                      "color": "#5F6B7A"
+                    }
+                  },
+                  {
+                    "value": "■ ",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#CCE3FD"
+                    }
+                  },
+                  {
+                    "value": "abaixo    ",
+                    "textStyle": {
+                      "fontSize": "8pt",
+                      "color": "#5F6B7A"
+                    }
+                  },
+                  {
+                    "value": "■ ",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#9DC8F7"
+                    }
+                  },
+                  {
+                    "value": "na mediana    ",
+                    "textStyle": {
+                      "fontSize": "8pt",
+                      "color": "#5F6B7A"
+                    }
+                  },
+                  {
+                    "value": "■ ",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#519CED"
+                    }
+                  },
+                  {
+                    "value": "acima    ",
+                    "textStyle": {
+                      "fontSize": "8pt",
+                      "color": "#5F6B7A"
+                    }
+                  },
+                  {
+                    "value": "■ ",
+                    "textStyle": {
+                      "fontSize": "11pt",
+                      "color": "#1B64BE"
+                    }
+                  },
+                  {
+                    "value": "bem acima    ",
+                    "textStyle": {
+                      "fontSize": "8pt",
+                      "color": "#5F6B7A"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "dropShadow": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "visualHeader": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "padding": [
+        {
+          "properties": {
+            "top": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "bottom": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "left": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            },
+            "right": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

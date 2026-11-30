@@ -1,0 +1,94 @@
+table dim_municipio
+	lineageTag: 16962b56-e9f7-4e3f-9055-6420a39febff
+
+	column sk_municipio
+		dataType: int64
+		isHidden
+		lineageTag: 3b952a0d-851d-4a49-af39-96e729c5f117
+		summarizeBy: none
+		sourceColumn: sk_municipio
+
+	column ibge
+		dataType: string
+		lineageTag: 2bcec820-97c0-447a-b394-c5b319ce7102
+		summarizeBy: none
+		sourceColumn: ibge
+
+		annotation SummarizationSetBy = Automatic
+
+	column nome
+		dataType: string
+		lineageTag: f79a0f44-9890-4562-92cf-6f8d483cabfb
+		summarizeBy: none
+		sourceColumn: nome
+
+		annotation SummarizationSetBy = Automatic
+
+	column fonte
+		dataType: string
+		lineageTag: 8d31b1a7-4d36-4a4b-b66d-feda0bfaae88
+		summarizeBy: none
+		sourceColumn: fonte
+
+		annotation SummarizationSetBy = Automatic
+
+	column data_coleta
+		dataType: dateTime
+		formatString: dd/MM/yyyy
+		lineageTag: 1f0e78dd-c59d-47ba-a0c5-83e038b665f4
+		summarizeBy: none
+		sourceColumn: data_coleta
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column data_inicio
+		dataType: dateTime
+		isHidden
+		lineageTag: 65eff998-b612-4ae1-9001-5f8c9b6e8def
+		summarizeBy: none
+		sourceColumn: data_inicio
+
+		annotation SummarizationSetBy = Automatic
+
+	column data_fim
+		dataType: dateTime
+		isHidden
+		lineageTag: 64325741-cad9-45d7-a9df-73947e637350
+		summarizeBy: none
+		sourceColumn: data_fim
+
+		annotation SummarizationSetBy = Automatic
+
+	column registro_atual
+		dataType: boolean
+		isHidden
+		lineageTag: c63d8256-606d-42b8-9925-6764636a9906
+		summarizeBy: none
+		sourceColumn: registro_atual
+
+		annotation SummarizationSetBy = Automatic
+
+	column hash_atributos
+		dataType: string
+		isHidden
+		lineageTag: c255748c-f169-4d59-a57b-33b14999a6d3
+		summarizeBy: none
+		sourceColumn: hash_atributos
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_municipio = m
+		mode: import
+		source =
+				let
+				    Pasta = AzureStorage.DataLake(UrlGold & "/dim_municipio/", [HierarchicalNavigation = true]),
+				    Tabela = DeltaLake.Table(Pasta)
+				in
+				    Tabela
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+
