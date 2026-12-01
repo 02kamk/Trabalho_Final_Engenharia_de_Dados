@@ -1,0 +1,62 @@
+table dim_elemento_despesa
+	lineageTag: e2600257-8de7-4b48-a0aa-e289e01d8da7
+
+	column sk_elemento
+		dataType: int64
+		isHidden
+		lineageTag: ec291ca5-63c9-42fb-b633-bbf1faef04cb
+		summarizeBy: none
+		sourceColumn: sk_elemento
+
+	column codigo
+		dataType: string
+		lineageTag: b3770cb1-076d-4bf6-97b7-f9e26135153b
+		sourceColumn: codigo
+
+	column nome
+		dataType: string
+		lineageTag: 6347039a-898a-4c95-b52e-73fca9742bd5
+		sourceColumn: nome
+
+	column grupo_despesa
+		dataType: string
+		lineageTag: 585223cf-dcfc-4c52-9a31-d25124bb537d
+		sourceColumn: grupo_despesa
+
+	column data_inicio
+		dataType: dateTime
+		isHidden
+		lineageTag: 0d2d5643-7f38-48f7-93bb-b0f229028e94
+		sourceColumn: data_inicio
+
+	column data_fim
+		dataType: dateTime
+		isHidden
+		lineageTag: 30a98f9c-27bf-4bc4-b7aa-6cc9986000d1
+		sourceColumn: data_fim
+
+	column registro_atual
+		dataType: boolean
+		isHidden
+		lineageTag: 9e2613c6-85fd-452a-a072-a098f5bdd140
+		sourceColumn: registro_atual
+
+	column hash_atributos
+		dataType: string
+		isHidden
+		lineageTag: 3dcabaf1-36bf-4b7f-bd08-7ec3da2c3d37
+		sourceColumn: hash_atributos
+
+	partition dim_elemento_despesa = m
+		mode: import
+		source =
+				let
+				    Pasta = AzureStorage.DataLake(UrlGold & "/dim_elemento_despesa/", [HierarchicalNavigation = true]),
+				    Tabela = DeltaLake.Table(Pasta)
+				in
+				    Tabela
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+

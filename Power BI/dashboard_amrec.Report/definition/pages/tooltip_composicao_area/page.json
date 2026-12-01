@@ -1,0 +1,15 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.0.0/schema.json",
+  "name": "tooltip_composicao_area",
+  "displayName": "Tooltip - composição da área",
+  "displayOption": "FitToPage",
+  "height": 420,
+  "width": 340,
+  "pageBinding": {
+    "name": "composicao_area",
+    "type": "Tooltip",
+    "parameters": []
+  },
+  "visibility": "HiddenInViewMode",
+  "type": "Tooltip"
+}

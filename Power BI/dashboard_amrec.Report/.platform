@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "dashboard_amrec"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "512b5b9e-75ad-4268-8abe-cebc4542d743"
+  }
+}

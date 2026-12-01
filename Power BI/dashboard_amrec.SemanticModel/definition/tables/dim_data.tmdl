@@ -1,0 +1,68 @@
+table dim_data
+	lineageTag: 783b7a09-d378-4def-a201-405b581885e1
+	dataCategory: Time
+
+	column sk_data
+		dataType: int64
+		isHidden
+		lineageTag: aa9df162-46ef-431e-8001-d8f08030eaa2
+		summarizeBy: none
+		sourceColumn: sk_data
+
+	column data
+		dataType: dateTime
+		isUnique
+		formatString: dd/MM/yyyy
+		lineageTag: 6aadf153-6d3e-444b-8b55-f84d4211471f
+		summarizeBy: none
+		sourceColumn: data
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column ano
+		dataType: int64
+		lineageTag: 57fd2cbd-4092-4c08-b963-70524e7a8940
+		summarizeBy: none
+		sourceColumn: ano
+
+		annotation SummarizationSetBy = Automatic
+
+	column trimestre
+		dataType: int64
+		lineageTag: c3e2e84a-59cf-4d8a-9d9a-c0a492d84d81
+		summarizeBy: none
+		sourceColumn: trimestre
+
+		annotation SummarizationSetBy = Automatic
+
+	column mes
+		dataType: int64
+		lineageTag: b77d32bf-6083-4835-bb9d-c0196a31c741
+		summarizeBy: none
+		sourceColumn: mes
+
+		annotation SummarizationSetBy = Automatic
+
+	column ano_mes
+		dataType: string
+		lineageTag: 00bd8caa-d1fc-4ea6-9f3a-1460b057389e
+		summarizeBy: none
+		sourceColumn: ano_mes
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_data = m
+		mode: import
+		source =
+				let
+				    Pasta = AzureStorage.DataLake(UrlGold & "/dim_data/", [HierarchicalNavigation = true]),
+				    Tabela = DeltaLake.Table(Pasta)
+				in
+				    Tabela
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Table
+

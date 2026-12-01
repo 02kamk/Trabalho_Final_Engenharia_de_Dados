@@ -10,3 +10,7 @@ site/
 dados/
 .neon
 .env.neon
+
+# Power BI (projeto .pbip): cache de dados e configurações locais ficam fora do Git
+**/.pbi/localSettings.json
+**/.pbi/cache.abf

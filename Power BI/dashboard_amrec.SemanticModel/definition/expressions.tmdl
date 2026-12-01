@@ -1,0 +1,8 @@
+/// Pasta da camada Gold no Azure Data Lake Storage Gen2
+expression UrlGold = "https://amreclakekm.dfs.core.windows.net/datalake-amrec/gold" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: d7902f4e-97ae-4480-bbb0-4535ca2db23c
+
+	annotation PBI_NavigationStepName = Navegação
+
+	annotation PBI_ResultType = Text
+

@@ -1,0 +1,315 @@
+/// Tabela de medidas do dashboard. Não contém dados.
+table Medidas
+	lineageTag: 7a5f1800-f1e5-45aa-ae24-ba1b777f3869
+
+	/// Valor original do empenho menos as anulações.
+	measure Empenhado = SUM ( fato_empenho[valor_empenhado] )
+		formatString: "R$" #,0.00
+		displayFolder: Base
+		lineageTag: 867f2900-a0e8-4d53-890f-2519fd53b0b1
+
+	/// População IBGE dos municípios e anos no contexto (soma de habitantes-ano quando há mais de um ano).
+	measure População =
+			-- fato_populacao tem grão município × ano e não tem chave de data:
+			-- o ano filtrado na dim_data é aplicado por TREATAS.
+			CALCULATE (
+			    SUM ( fato_populacao[populacao] ),
+			    TREATAS ( VALUES ( dim_data[ano] ), fato_populacao[ano] )
+			)
+		formatString: #,0
+		displayFolder: Base
+		lineageTag: fd1328a8-9713-4057-9fac-f1b54cf45d0c
+
+	/// Exclui os empenhos sem função (todo o Atende.net: Treviso e Morro da Fumaça).
+	measure 'Empenhado com função informada' = CALCULATE ( [Empenhado], KEEPFILTERS ( dim_funcao[area] <> "Não informada" ) )
+		formatString: "R$" #,0.00
+		displayFolder: Base
+		lineageTag: 522c4748-5ae4-4f7f-831f-0bc1f0d44de5
+
+	/// População só dos municípios que informam a função, independente da área filtrada. Denominador do gasto por habitante por área.
+	measure 'População com função informada' =
+			VAR MunicipiosComFuncao =
+			    CALCULATETABLE (
+			        SUMMARIZE ( fato_empenho, dim_municipio[ibge] ),
+			        REMOVEFILTERS ( dim_funcao ),
+			        dim_funcao[area] <> "Não informada"
+			    )
+			RETURN
+			    CALCULATE ( [População], TREATAS ( MunicipiosComFuncao, dim_municipio[ibge] ) )
+		formatString: #,0
+		displayFolder: Base
+		lineageTag: 08aa0541-479a-47f8-83a0-014552e91c37
+
+	measure 'Total empenhado' = [Empenhado]
+		formatString: "R$" #,0.00
+		displayFolder: KPIs
+		lineageTag: ab2a2091-c214-4fd8-af60-a849d668e80c
+
+	measure 'Empenhado por habitante' = DIVIDE ( [Empenhado], [População] )
+		formatString: "R$" #,0.00
+		displayFolder: KPIs
+		lineageTag: 23a6fc01-f1de-4549-ac7f-af58536bec25
+
+	measure '% empenhado com pessoal' =
+			DIVIDE (
+			    CALCULATE ( [Empenhado], KEEPFILTERS ( dim_elemento_despesa[grupo_despesa] = "Pessoal" ) ),
+			    [Empenhado]
+			)
+		formatString: 0.0%
+		displayFolder: KPIs
+		lineageTag: 400815cf-ea15-4a15-a03b-361fc936a38a
+
+	/// Denominador: só o empenhado com função informada, para Treviso e Morro da Fumaça não reduzirem o percentual.
+	measure '% empenhado com saúde' =
+			DIVIDE (
+			    CALCULATE ( [Empenhado], KEEPFILTERS ( dim_funcao[area] = "Saúde" ) ),
+			    [Empenhado com função informada]
+			)
+		formatString: 0.0%
+		displayFolder: KPIs
+		lineageTag: 2a10d547-8f41-4256-9110-3b64bf5a3f47
+
+	/// Use com dim_funcao[area] no eixo.
+	measure 'Gasto por habitante por área' = DIVIDE ( [Empenhado com função informada], [População com função informada] )
+		formatString: "R$" #,0.00
+		displayFolder: Gráficos
+		lineageTag: 4b6af41c-629c-40e2-9b7c-8a85eed7ab72
+
+	/// Último dia com dados no ano selecionado: 31/12 nos anos fechados e a data da coleta no ano corrente. Usa a coleta mais antiga entre os municípios.
+	measure 'Data de corte' =
+			VAR Ano = SELECTEDVALUE ( dim_data[ano] )
+			VAR Coleta =
+			    CALCULATE (
+			        MIN ( dim_municipio[data_coleta] ),
+			        REMOVEFILTERS ( dim_municipio ),
+			        dim_municipio[registro_atual] = TRUE ()
+			    )
+			RETURN
+			    IF ( NOT ISBLANK ( Ano ), MIN ( DATE ( Ano, 12, 31 ), Coleta ) )
+		formatString: dd/MM/yyyy
+		isHidden
+		displayFolder: Comparação
+		lineageTag: 492bb31d-82f8-4ffc-b868-da8a58900dbf
+
+	/// Texto da comparação: "vs 2024" em ano fechado e "vs 2025 até 17/11" no ano corrente, que é comparado com o mesmo período do ano anterior.
+	measure 'Rótulo da comparação' =
+			VAR Ano = SELECTEDVALUE ( dim_data[ano] )
+			VAR Corte = [Data de corte]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( Ano ),
+			        IF ( Corte < DATE ( Ano, 12, 31 ), "vs " & Ano - 1 & " até " & FORMAT ( Corte, "dd/MM" ), "vs " & Ano - 1 )
+			    )
+		isHidden
+		displayFolder: Comparação
+		lineageTag: e1ba1f72-f1b1-451a-9a11-4c3cd1f7d17b
+
+	/// Empenhado do ano anterior até a mesma data de corte. Vazio quando mais de um ano está selecionado.
+	measure 'Empenhado (ano anterior)' =
+			VAR Ano = SELECTEDVALUE ( dim_data[ano] )
+			VAR Corte = [Data de corte]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( Ano ),
+			        CALCULATE (
+			            [Empenhado],
+			            REMOVEFILTERS ( dim_data ),
+			            DATESBETWEEN ( dim_data[data], DATE ( Ano - 1, 1, 1 ), EDATE ( Corte, -12 ) )
+			        )
+			    )
+		formatString: "R$" #,0.00
+		isHidden
+		displayFolder: Comparação
+		lineageTag: bb89c6ca-237b-4452-8671-822a3d11c0a7
+
+	measure 'Empenhado por habitante (ano anterior)' =
+			VAR Ano = SELECTEDVALUE ( dim_data[ano] )
+			VAR Corte = [Data de corte]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( Ano ),
+			        CALCULATE (
+			            [Empenhado por habitante],
+			            REMOVEFILTERS ( dim_data ),
+			            DATESBETWEEN ( dim_data[data], DATE ( Ano - 1, 1, 1 ), EDATE ( Corte, -12 ) )
+			        )
+			    )
+		formatString: "R$" #,0.00
+		isHidden
+		displayFolder: Comparação
+		lineageTag: 6107211e-af0f-4bd6-9dd0-60f4a373e120
+
+	measure '% empenhado com pessoal (ano anterior)' =
+			VAR Ano = SELECTEDVALUE ( dim_data[ano] )
+			VAR Corte = [Data de corte]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( Ano ),
+			        CALCULATE (
+			            [% empenhado com pessoal],
+			            REMOVEFILTERS ( dim_data ),
+			            DATESBETWEEN ( dim_data[data], DATE ( Ano - 1, 1, 1 ), EDATE ( Corte, -12 ) )
+			        )
+			    )
+		formatString: 0.0%
+		isHidden
+		displayFolder: Comparação
+		lineageTag: d49b22bc-18ce-4e2d-b5fc-8dfa16157cbb
+
+	measure '% empenhado com saúde (ano anterior)' =
+			VAR Ano = SELECTEDVALUE ( dim_data[ano] )
+			VAR Corte = [Data de corte]
+			RETURN
+			    IF (
+			        NOT ISBLANK ( Ano ),
+			        CALCULATE (
+			            [% empenhado com saúde],
+			            REMOVEFILTERS ( dim_data ),
+			            DATESBETWEEN ( dim_data[data], DATE ( Ano - 1, 1, 1 ), EDATE ( Corte, -12 ) )
+			        )
+			    )
+		formatString: 0.0%
+		isHidden
+		displayFolder: Comparação
+		lineageTag: f50a6e42-a701-447a-a648-24909dd2526d
+
+	/// Variação relativa para valores; em pontos percentuais para indicadores que já são percentuais.
+	measure 'Total empenhado | comparação' =
+			VAR Atual = [Total empenhado]
+			VAR Anterior = [Empenhado (ano anterior)]
+			VAR Variacao = ROUND ( DIVIDE ( Atual - Anterior, Anterior ), 3 )
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( Anterior ), "Sem ano anterior para comparar",
+			        Variacao = 0, "Estável " & [Rótulo da comparação],
+			        IF ( Variacao > 0, "▲ ", "▼ " ) & FORMAT ( ABS ( Variacao ), "0.0%" ) & " " & [Rótulo da comparação]
+			    )
+		displayFolder: Comparação
+		lineageTag: 82d4f8b2-afc7-483d-983b-4fc3eee36227
+
+	measure 'Empenhado por habitante | comparação' =
+			VAR Atual = [Empenhado por habitante]
+			VAR Anterior = [Empenhado por habitante (ano anterior)]
+			VAR Variacao = ROUND ( DIVIDE ( Atual - Anterior, Anterior ), 3 )
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( Anterior ), "Sem ano anterior para comparar",
+			        Variacao = 0, "Estável " & [Rótulo da comparação],
+			        IF ( Variacao > 0, "▲ ", "▼ " ) & FORMAT ( ABS ( Variacao ), "0.0%" ) & " " & [Rótulo da comparação]
+			    )
+		displayFolder: Comparação
+		lineageTag: d345e0f7-0db4-4c40-ba13-ba19cfdb6146
+
+	measure '% empenhado com pessoal | comparação' =
+			VAR Atual = [% empenhado com pessoal]
+			VAR Anterior = [% empenhado com pessoal (ano anterior)]
+			VAR Diferenca = ROUND ( ( Atual - Anterior ) * 100, 1 )
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( Anterior ), "Sem ano anterior para comparar",
+			        Diferenca = 0, "Estável " & [Rótulo da comparação],
+			        IF ( Diferenca > 0, "▲ ", "▼ " ) & FORMAT ( ABS ( Diferenca ), "0.0" ) & " p.p. " & [Rótulo da comparação]
+			    )
+		displayFolder: Comparação
+		lineageTag: 0231270e-c1dc-481a-baba-e96f5672fe2b
+
+	measure '% empenhado com saúde | comparação' =
+			VAR Atual = [% empenhado com saúde]
+			VAR Anterior = [% empenhado com saúde (ano anterior)]
+			VAR Diferenca = ROUND ( ( Atual - Anterior ) * 100, 1 )
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        ISBLANK ( Anterior ), "Sem ano anterior para comparar",
+			        Diferenca = 0, "Estável " & [Rótulo da comparação],
+			        IF ( Diferenca > 0, "▲ ", "▼ " ) & FORMAT ( ABS ( Diferenca ), "0.0" ) & " p.p. " & [Rótulo da comparação]
+			    )
+		displayFolder: Comparação
+		lineageTag: c904e7c9-a3b5-422b-9604-ef50ae845a9c
+
+	/// Valor das células da tabela de calor: gasto por habitante do município na área e, na linha de total, a mediana dos municípios.
+	measure 'Gasto por habitante (tabela de calor)' =
+			IF (
+			    ISINSCOPE ( dim_municipio[nome] ),
+			    [Gasto por habitante por área],
+			    [Gasto por habitante na área (mediana dos municípios)]
+			)
+		formatString: #,0
+		displayFolder: Gráficos
+		lineageTag: ae905ae4-1248-44f4-9a0f-41a99585f8e7
+
+	/// Fundo da célula em 5 faixas do índice vs a mediana dos municípios: bem abaixo (< 80%), abaixo, na mediana (95% a 105%), acima e bem acima (> 120%).
+	measure 'Cor da célula (tabela de calor)' =
+			VAR Indice = [Índice vs mediana dos municípios]
+			RETURN
+			    SWITCH (
+			        TRUE (),
+			        NOT ISINSCOPE ( dim_municipio[nome] ), "#E9EDF2",
+			        ISBLANK ( Indice ), BLANK (),
+			        Indice < 0.80, "#F1F5FA",
+			        Indice < 0.95, "#CCE3FD",
+			        Indice <= 1.05, "#9DC8F7",
+			        Indice <= 1.20, "#519CED",
+			        "#1B64BE"
+			    )
+		isHidden
+		displayFolder: Formatação
+		lineageTag: 05dade66-2a46-48b1-b95e-dc63f3ca698a
+
+	measure 'Cor do texto (tabela de calor)' =
+			VAR Indice = [Índice vs mediana dos municípios]
+			RETURN
+			    IF ( ISINSCOPE ( dim_municipio[nome] ) && Indice > 1.20, "#FFFFFF", "#1F2933" )
+		isHidden
+		displayFolder: Formatação
+		lineageTag: 798b2a41-50aa-4509-bae7-354b6b7f62f3
+
+	/// Empenhado dividido por 1 milhão, para rótulos de gráfico sem sigla de unidade. A unidade vai no título do visual e o valor completo fica no tooltip.
+	measure 'Empenhado em milhões de reais' = DIVIDE ( [Empenhado], 1000000 )
+		formatString: #,0
+		displayFolder: Gráficos
+		lineageTag: ea09ec35-abfa-4bdb-ae3f-1b2a620e3847
+
+	/// Título da página de tooltip da tabela de calor. Na linha de total, o tooltip mostra a composição da região inteira (média ponderada), já que uma mediana não tem composição por função.
+	measure 'Título do tooltip de área' =
+			VAR Municipio = IF ( ISINSCOPE ( dim_municipio[nome] ), SELECTEDVALUE ( dim_municipio[nome] ), "Região inteira" )
+			VAR Area = SELECTEDVALUE ( dim_funcao[area] )
+			RETURN
+			    Municipio & " | " & Area
+		isHidden
+		displayFolder: Formatação
+		lineageTag: 55bf0b50-ef90-4a25-a524-8bf58b3153a1
+
+	/// Mediana do gasto por habitante entre os municípios na área filtrada. Cada município conta uma vez, independentemente do tamanho, o que torna a mediana a referência adequada para comparar um município com seus pares. Municípios sem empenho registrado na área ficam de fora (lacuna de coleta, não gasto zero).
+	measure 'Gasto por habitante na área (mediana dos municípios)' =
+			VAR GastoPorMunicipio =
+			    CALCULATETABLE (
+			        ADDCOLUMNS ( VALUES ( dim_municipio[ibge] ), "@Gasto", [Gasto por habitante por área] ),
+			        REMOVEFILTERS ( dim_municipio )
+			    )
+			RETURN
+			    MEDIANX ( FILTER ( GastoPorMunicipio, NOT ISBLANK ( [@Gasto] ) ), [@Gasto] )
+		formatString: "R$" #,0.00
+		displayFolder: Gráficos
+		lineageTag: 94e0f9bc-0c59-4588-b99f-9f71663502a8
+
+	/// Gasto por habitante do município dividido pela mediana dos municípios na mesma área (1 = na mediana).
+	measure 'Índice vs mediana dos municípios' = DIVIDE ( [Gasto por habitante por área], [Gasto por habitante na área (mediana dos municípios)] )
+		formatString: 0.00
+		isHidden
+		displayFolder: Formatação
+		lineageTag: 255d0081-24fd-4af1-b9c7-ae5a1667ad01
+
+	column Value
+		isHidden
+		lineageTag: b1c11fe2-5ef8-4e33-ad26-3e32221ca5e7
+		isNameInferred
+		sourceColumn: [Value]
+
+	partition Medidas = calculated
+		mode: import
+		source = { BLANK() }
+
