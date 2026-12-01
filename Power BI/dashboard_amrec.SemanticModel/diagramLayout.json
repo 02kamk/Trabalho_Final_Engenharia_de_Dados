@@ -1,0 +1,113 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 9.8653318626666646,
+        "y": 73.285320968332911
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 640,
+            "y": 0
+          },
+          "nodeIndex": "dim_data",
+          "nodeLineageTag": "783b7a09-d378-4def-a201-405b581885e1",
+          "size": {
+            "height": 214,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 640,
+            "y": 300
+          },
+          "nodeIndex": "fato_empenho",
+          "nodeLineageTag": "938935c8-3257-4769-a92c-0b9cde788a96",
+          "size": {
+            "height": 389,
+            "width": 234
+          },
+          "zIndex": 1
+        },
+        {
+          "location": {
+            "x": 640,
+            "y": 740
+          },
+          "nodeIndex": "dim_elemento_despesa",
+          "nodeLineageTag": "e2600257-8de7-4b48-a0aa-e289e01d8da7",
+          "size": {
+            "height": 264,
+            "width": 234
+          },
+          "zIndex": 2
+        },
+        {
+          "location": {
+            "x": 320,
+            "y": 340
+          },
+          "nodeIndex": "dim_municipio",
+          "nodeLineageTag": "16962b56-e9f7-4e3f-9055-6420a39febff",
+          "size": {
+            "height": 289,
+            "width": 234
+          },
+          "zIndex": 3
+        },
+        {
+          "location": {
+            "x": 0,
+            "y": 400
+          },
+          "nodeIndex": "fato_populacao",
+          "nodeLineageTag": "97b212e2-86a2-441c-8334-eeae85c37851",
+          "size": {
+            "height": 164,
+            "width": 234
+          },
+          "zIndex": 4
+        },
+        {
+          "location": {
+            "x": 960,
+            "y": 340
+          },
+          "nodeIndex": "dim_funcao",
+          "nodeLineageTag": "1ed1de17-15bb-41a6-82c4-57eaecc6affc",
+          "size": {
+            "height": 289,
+            "width": 234
+          },
+          "zIndex": 5
+        },
+        {
+          "location": {
+            "x": 1320,
+            "y": 0
+          },
+          "nodeIndex": "Medidas",
+          "nodeLineageTag": "7a5f1800-f1e5-45aa-ae24-ba1b777f3869",
+          "size": {
+            "height": 514,
+            "width": 234
+          },
+          "zIndex": 6
+        }
+      ],
+      "name": "Todas as tabelas",
+      "zoomValue": 56.764435120775062,
+      "pinKeyFieldsToTop": true,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "Todas as tabelas",
+  "defaultDiagram": "Todas as tabelas"
+}
