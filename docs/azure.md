@@ -6,8 +6,9 @@
 
 O pipeline saiu do Databricks. O data lake fica no **Azure Data Lake Storage Gen2**, e o **Airflow** e o **Spark**
 rodam em Docker na VM do grupo (Ubuntu no WSL). Os notebooks do Databricks estão sendo adaptados para scripts Python
-em `pipeline/`, com a mesma lógica: esta etapa (Milestone 8) entrega a infraestrutura e a ingestão na **Landing**;
-a Bronze, a Silver e a Gold seguem com o grupo.
+em `pipeline/`, com a mesma lógica: a Milestone 8 entregou a infraestrutura e a ingestão na **Landing**, e as
+Milestones 9 e 10 levaram a Bronze, a Silver e a Gold para o Azure. A arquitetura completa está em
+[Arquitetura](arquitetura.md).
 
 ```text
 Neon (origem)  →  VM: Airflow + Spark (Docker)  →  Azure Data Lake Storage Gen2
@@ -36,12 +37,13 @@ autenticado com a chave de acesso da conta.
 | --- | --- | --- |
 | `landing/<tabela>/run_id=<execução>/` | CSV bruto exportado do Neon (`pipeline/03_landing.py`) | ✅ Implementada |
 | `controle/controle_landing` | Watermark de cada tabela e linhas de cada execução | ✅ Implementada |
-| `bronze/<tabela>` | Delta com o CSV da Landing em texto e colunas de controle (`pipeline/04_bronze.py`) | 🟡 Implementada, ainda não executada no Azure |
-| `controle/controle_bronze` | Execuções da Landing já processadas pela Bronze | 🟡 Idem |
-| `silver/<tabela>` | Delta tipado, limpo, sem duplicatas, com MERGE pela chave (`pipeline/05_silver.py`) | 🟡 Implementada, ainda não executada no Azure |
-| `controle/controle_silver` | Execuções da Landing já aplicadas na Silver | 🟡 Idem |
-| `gold/` | Camada Delta, com a lógica dos notebooks `databricks/06` e `07` | ⏳ A adaptar (grupo) |
-| `referencia/` | Cópias de `databricks/referencia/*.csv`, usadas pela Gold | ⏳ Com a Gold |
+| `bronze/<tabela>` | Delta com o CSV da Landing em texto e colunas de controle (`pipeline/04_bronze.py`) | ✅ Executada no Azure (27/11) |
+| `controle/controle_bronze` | Execuções da Landing já processadas pela Bronze | ✅ |
+| `silver/<tabela>` | Delta tipado, limpo, sem duplicatas, com MERGE pela chave (`pipeline/05_silver.py`) | ✅ Executada no Azure (27/11) |
+| `controle/controle_silver` | Execuções da Landing já aplicadas na Silver | ✅ |
+| `gold/<tabela>` | Modelo estrela: dimensões com SCD tipo 2, `fato_empenho` e tabelas `agg_` (`pipeline/06_gold_dimensoes.py` e `07_gold_fatos.py`) | ✅ Executada no Azure (27/11) |
+| `controle/controle_gold` | Watermark de cada tabela da Silver lida pela Gold | ✅ |
+| `referencia/` | Cópias de `databricks/referencia/*.csv`, usadas pela Gold | ✅ |
 
 O modelo da Gold, as regras de negócio e os indicadores estão em [Camada Gold](gold.md).
 
@@ -73,6 +75,8 @@ volta cada CSV gravado para conferir a quantidade de linhas e calcular o novo wa
 | `pipeline/03_landing.py` | Ingestão incremental Neon → Landing |
 | `pipeline/04_bronze.py` | Landing → Bronze (Delta, append, só execuções novas) |
 | `pipeline/05_silver.py` | Bronze → Silver (tipagem, limpeza, qualidade, deduplicação e MERGE) |
+| `pipeline/06_gold_dimensoes.py` | Dimensões da Gold com SCD tipo 2 e a `dim_data` |
+| `pipeline/07_gold_fatos.py` | `fato_empenho` incremental e as tabelas `agg_` usadas pelo dashboard |
 | `pipeline/08_testes_gold.py` | Testes da Gold, só leitura (ver [Testes da Gold](#testes-da-gold)) |
 | `dags/amrec_pipeline.py` | A DAG do pipeline, da `landing` aos testes da Gold |
 
@@ -127,8 +131,8 @@ O painel fica em <http://localhost:8080>, com o usuário `admin`. A senha é ger
 docker compose -f compose.pipeline.yml exec airflow cat /opt/airflow/simple_auth_manager_passwords.json.generated
 ```
 
-A DAG `amrec_pipeline` tem, por enquanto, a tarefa `landing`. As próximas camadas entram na lista `ETAPAS` do arquivo
-`dags/amrec_pipeline.py`, na ordem de execução, conforme forem adaptadas:
+A DAG `amrec_pipeline` roda os scripts do `03` ao `08`, um por tarefa, na ordem da lista `ETAPAS` do arquivo
+`dags/amrec_pipeline.py`:
 
 ```text
 landing → bronze → silver → gold_dimensoes → gold_fatos → testes_gold
@@ -157,21 +161,54 @@ Neon). As seguintes leem só as linhas com `atualizado_em` maior que o watermark
   foi interrompida uma vez (o contêiner foi recriado no meio da carga) e retomada pelo Airflow: as tabelas já
   gravadas não foram repetidas, porque cada uma só entra no controle depois de conferida.
 - **Reexecução sem mudanças na origem:** 0 linhas gravadas (carga incremental).
+- **Primeira carga da Bronze (27/11/2026):** **3.447.345 linhas** nas 15 tabelas, iguais à Landing. A Landing tinha
+  dois `run_id`, porque a carga de 25/11 foi interrompida e retomada; a Bronze juntou as duas execuções sem perder nem
+  duplicar linhas, e registrou cada uma em `controle/controle_bronze`. Levou cerca de 6 minutos.
+
+  ![Primeira carga da Bronze no Azure](img/azure/bronze_azure.png)
+
+- **Silver (27/11/2026):** nas 15 tabelas, `linhas` é igual a `chaves_distintas`, ou seja, uma linha por chave. Na
+  primeira execução, 13 tabelas foram gravadas e a `diaria` falhou: alguns registros têm o ano digitado errado na origem
+  (como `0024`), e o Spark fora do Databricks não grava datas anteriores a 1582 sem configuração. Depois de acrescentar
+  `spark.sql.parquet.datetimeRebaseModeInWrite` e `InRead` = `CORRECTED` no `pipeline/comum.py`, a nova execução gravou
+  só a `diaria` e a `pagamento_extraorcamentario`, sem refazer as 13 que já estavam no controle.
+
+  ![Silver no Azure: linhas iguais às chaves distintas](img/azure/silver_azure.png)
+
+- **Reexecução da Silver sem mudanças:** `nada novo na Bronze` nas 15 tabelas e 0 linhas aplicadas.
+
+  ![Reexecução da Silver](img/azure/silver_azure_reexecucao.png)
+
+- **Dimensões da Gold (27/11/2026):** `dim_municipio` com 12 chaves e 12 versões, `dim_funcao` com 28,
+  `dim_elemento_despesa` com 50 e `dim_data` com 1.461 dias. O script confere que há uma versão atual por chave, sem
+  sobreposição de datas e com `sk` única. Os avisos `WindowExec: No Partition Defined` vêm do `row_number` usado para
+  calcular a `sk`; como as dimensões têm no máximo 50 linhas, não pesam.
+
+  ![Dimensões da Gold no Azure](img/azure/gold_dimensoes_azure.png)
+
+- **Fatos da Gold (27/11/2026):** **458.797 empenhos** e **R$ 11.488.211.116,97** de empenhado, os mesmos números do
+  Databricks (ver [Camada Gold](gold.md)). Na reexecução sem mudanças, 0 empenhos recalculados.
+
+  ![Fatos da Gold no Azure](img/azure/gold_fatos_azure.png)
+
+  ![Reexecução dos fatos](img/azure/gold_fatos_azure_reexecucao.png)
+
+- **Lake no portal do Azure:** as pastas `landing`, `bronze`, `silver` e `gold`, mais `controle` e `referencia`. A pasta
+  `_teste` é do `00_teste_conexao.py` e não faz parte do pipeline.
+
+  ![Container datalake-amrec no portal do Azure](img/azure/container_azure.png)
 
 
 ## Bronze: como executar no Azure
 
-O `pipeline/04_bronze.py` adapta o `databricks/04_bronze.py` (issue #13). Ele foi escrito e revisado, mas **ainda não foi
-executado contra o Azure**: quem tem a chave de acesso da conta deve fazer o roteiro abaixo antes de dar a etapa como
-validada.
+O `pipeline/04_bronze.py` adapta o `databricks/04_bronze.py` (issue #13). O resultado da primeira carga está em
+[Validação](#validacao).
 
 **Pré-requisitos:** os arquivos `.env` e `.env.neon` preenchidos (ver [Credenciais](#credenciais)) e a Landing já
 carregada, ou seja, `controle/controle_landing` com linhas.
 
 ```bash
 cd "/mnt/c/.../Trabalho_Final_Engenharia_de_Dados"
-git checkout feat/bronze-azure   # ou main, depois do merge
-
 # 1. Garantir que o contêiner está ligado e com o código atual
 docker compose -f compose.pipeline.yml up -d --build
 
@@ -199,8 +236,7 @@ e nada fica duplicado.
 ## Silver: como executar no Azure
 
 O `pipeline/05_silver.py` adapta o `databricks/05_silver.py` (issue #14), com as mesmas regras de tipagem, limpeza,
-conferência de qualidade, deduplicação por `atualizado_em` e MERGE pela chave primária. Assim como a Bronze, ele **ainda não
-foi executado contra o Azure**.
+conferência de qualidade, deduplicação por `atualizado_em` e MERGE pela chave primária.
 
 **Pré-requisito:** a Bronze já executada, com `controle/controle_bronze` preenchido.
 
