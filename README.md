@@ -14,7 +14,7 @@ O projeto reúne as despesas públicas dos 12 municípios da Associação dos Mu
 4. **Pipeline:** o Airflow, em Docker, roda todo dia os scripts de [pipeline/](pipeline), que usam Spark com Delta Lake para levar ao Azure Data Lake Storage só o que mudou no Neon, camada por camada: Landing (CSV), Bronze, Silver e Gold (Delta). A Gold é um modelo estrela com dimensões SCD tipo 2, e a última tarefa roda 59 testes sobre ela.
 5. **Dashboard:** o relatório em [Power BI/](Power%20BI) lê as tabelas da Gold direto do Azure e mostra os 4 indicadores do projeto.
 
-Antes do Azure, o pipeline passou por um MVP local com MinIO e pelo Databricks Free Edition. Os dois ficam como registro em [MVP local](docs/minio.md) e [Lakehouse no Databricks](docs/databricks.md).
+Antes do Azure, o grupo montou um MVP local com MinIO e Airflow, mantido como registro em [MVP local](docs/minio.md).
 
 | Pasta ou arquivo | Conteúdo |
 | --- | --- |
@@ -24,7 +24,7 @@ Antes do Azure, o pipeline passou por um MVP local com MinIO e pelo Databricks F
 | [dags/amrec_pipeline.py](dags/amrec_pipeline.py) | DAG do Airflow, da Landing aos testes da Gold |
 | [compose.pipeline.yml](compose.pipeline.yml) | Airflow com Spark em Docker |
 | [docker/airflow-spark/](docker/airflow-spark) | Imagem do Airflow com Java 17, PySpark e Delta Lake |
-| [databricks/](databricks) | Notebooks da versão no Databricks e os arquivos de referência usados pela Gold (`referencia/`) |
+| [referencia/](referencia) | CSVs usados pela Gold: população do IBGE e grupo de despesa de cada elemento |
 | [scripts/elemento_grupo.py](scripts/elemento_grupo.py) | Gera o `elemento_grupo.csv` (grupo de despesa de cada elemento) |
 | [Power BI/](Power%20BI) | Dashboard, salvo como projeto `.pbip` |
 | [compose.airflow.yml](compose.airflow.yml) | MVP local com MinIO (substituído) |
@@ -200,7 +200,7 @@ A documentação completa está publicada em <https://02kamk.github.io/Trabalho_
 - [Camada Gold](docs/gold.md): modelo dimensional, regras de negócio e indicadores.
 - [Dashboard](docs/dashboard.md): conexão com a Gold, modelo semântico e gráficos.
 - [Validação](docs/validacao.md): contagens, conferências e registros descartados.
-- [Lakehouse no Databricks](docs/databricks.md) e [MVP local](docs/minio.md): versões anteriores do pipeline.
+- [MVP local](docs/minio.md): primeira versão do data lake, com MinIO.
 
 Para ver a documentação na máquina:
 
