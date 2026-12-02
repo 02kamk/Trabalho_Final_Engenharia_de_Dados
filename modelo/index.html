@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        
+        
+        <link rel="canonical" href="https://02kamk.github.io/Trabalho_Final_Engenharia_de_Dados/modelo/">
+        <link rel="shortcut icon" href="../img/favicon.ico">
+        <title>Modelo de dados - Despesas públicas da AMREC</title>
+        <link href="../css/bootstrap.min.css" rel="stylesheet">
+        <link href="../css/fontawesome.min.css" rel="stylesheet">
+        <link href="../css/brands.min.css" rel="stylesheet">
+        <link href="../css/solid.min.css" rel="stylesheet">
+        <link href="../css/v4-font-face.min.css" rel="stylesheet">
+        <link href="../css/base.css" rel="stylesheet">
+        <link id="hljs-light" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" >
+        <link id="hljs-dark" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github-dark.min.css" disabled>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script>hljs.highlightAll();</script> 
+    </head>
+
+    <body>
+        <div class="navbar fixed-top navbar-expand-lg navbar-dark bg-primary">
+            <div class="container">
+                <a class="navbar-brand" href="..">Despesas públicas da AMREC</a>
+                <!-- Expander button -->
+                <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar-collapse" aria-controls="navbar-collapse" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <!-- Expanded navigation -->
+                <div id="navbar-collapse" class="navbar-collapse collapse">
+                        <!-- Main navigation -->
+                        <ul class="nav navbar-nav">
+                            <li class="nav-item">
+                                <a href=".." class="nav-link">Projeto</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../arquitetura/" class="nav-link">Arquitetura</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../coleta-amrec/" class="nav-link">Coleta da AMREC</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../fontes/" class="nav-link">Fontes e inventário</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="./" class="nav-link active" aria-current="page">Modelo de dados</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../modelagem/" class="nav-link">Modelo anterior</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../banco/" class="nav-link">Banco de origem</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../azure/" class="nav-link">Pipeline no Azure com Airflow</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../databricks/" class="nav-link">Lakehouse no Databricks (anterior)</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../gold/" class="nav-link">Camada Gold</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../dashboard/" class="nav-link">Dashboard</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../minio/" class="nav-link">MVP local (MinIO e Airflow)</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../validacao/" class="nav-link">Validação</a>
+                            </li>
+                        </ul>
+
+                    <ul class="nav navbar-nav ms-md-auto">
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" data-bs-toggle="modal" data-bs-target="#mkdocs_search_modal">
+                                <i class="fa fa-search"></i> Search
+                            </a>
+                        </li>
+                            <li class="nav-item">
+                                <a rel="prev" href="../fontes/" class="nav-link">
+                                    <i class="fa fa-arrow-left"></i> Previous
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a rel="next" href="../modelagem/" class="nav-link">
+                                    Next <i class="fa fa-arrow-right"></i>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="https://github.com/02kamk/Trabalho_Final_Engenharia_de_Dados/edit/master/docs/modelo.md" class="nav-link"><i class="fa-brands fa-github"></i> Edit on GitHub</a>
+                            </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="row">
+                    <div class="col-md-3"><div class="navbar-expand-md bs-sidebar hidden-print affix" role="complementary">
+    <div class="navbar-header">
+        <button type="button" class="navbar-toggler collapsed" data-bs-toggle="collapse" data-bs-target="#toc-collapse" title="Table of Contents">
+            <span class="fa fa-angle-down"></span>
+        </button>
+    </div>
+
+    
+    <div id="toc-collapse" class="navbar-collapse collapse card bg-body-tertiary">
+        <ul class="nav flex-column">
+            
+            <li class="nav-item" data-bs-level="1"><a href="#modelo-de-dados" class="nav-link">Modelo de dados</a>
+              <ul class="nav flex-column">
+            <li class="nav-item" data-bs-level="2"><a href="#diagrama" class="nav-link">Diagrama</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#visao-geral" class="nav-link">Visão geral</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#coluna-de-controle" class="nav-link">Coluna de controle</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#tabelas-de-dominio" class="nav-link">Tabelas de domínio</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#cadastros" class="nav-link">Cadastros</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#execucao-da-despesa" class="nav-link">Execução da despesa</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#outras-despesas" class="nav-link">Outras despesas</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#decisoes-de-normalizacao" class="nav-link">Decisões de normalização</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#o-que-mudou-em-relacao-ao-modelo-anterior" class="nav-link">O que mudou em relação ao modelo anterior</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#diferencas-em-relacao-a-pratica-de-mercado" class="nav-link">Diferenças em relação à prática de mercado</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+              </ul>
+            </li>
+        </ul>
+    </div>
+</div></div>
+                    <div class="col-md-9" role="main">
+
+<h1 id="modelo-de-dados">Modelo de dados<a class="headerlink" href="#modelo-de-dados" title="Permanent link">&para;</a></h1>
+<p>Modelo da issue #36. São 15 tabelas em 3FN, criadas por <code>sql/origem.sql</code> e preenchidas pelo notebook <code>notebooks/tratamento.ipynb</code>. As contagens entre parênteses são as linhas geradas pelo tratamento.</p>
+<p>Convenções:</p>
+<ul>
+<li><strong>PK</strong> é a chave primária e <strong>FK</strong> a chave estrangeira.</li>
+<li><strong>Única</strong> indica outra restrição de unicidade além da chave primária.</li>
+<li><code>id_*</code> gerados pelo tratamento são números sequenciais.</li>
+<li>Valores em reais são <code>numeric(15,2)</code>.</li>
+</ul>
+<h2 id="diagrama">Diagrama<a class="headerlink" href="#diagrama" title="Permanent link">&para;</a></h2>
+<p><img alt="Diagrama do esquema origem" src="../diagrama_origem.drawio.png" /></p>
+<p>Cada linha é uma chave estrangeira, com a cor da tabela que a declara.</p>
+<h2 id="visao-geral">Visão geral<a class="headerlink" href="#visao-geral" title="Permanent link">&para;</a></h2>
+<pre><code>municipio ─┬─&lt; empenho &gt;─┬── credor
+           │             ├── elemento_despesa
+           │             ├── funcao
+           │             ├─&lt; item_empenho &gt;── material
+           │             ├─&lt; empenho_documento_fiscal &gt;── documento_fiscal &gt;── credor (emitente)
+           │             ├─&lt; anulacao_empenho
+           │             ├─&lt; liquidacao ─&lt; retencao
+           │             ├─&lt; retencao            (Atende.net: retenção ligada direto ao empenho)
+           │             └─&lt; pagamento
+           ├─&lt; diaria &gt;── credor
+           └─&lt; pagamento_extraorcamentario &gt;── credor
+</code></pre>
+<h2 id="coluna-de-controle">Coluna de controle<a class="headerlink" href="#coluna-de-controle" title="Permanent link">&para;</a></h2>
+<p>Todas as 15 tabelas têm, além das colunas listadas abaixo, <code>atualizado_em timestamptz NOT NULL</code>. O banco a preenche com o momento da inserção, e um gatilho (<code>marcar_atualizacao</code>) a renova a cada <code>UPDATE</code>. Ela não vem dos CSVs e existe para a ingestão incremental do pipeline (#12, #18): cada execução extrai só as linhas com <code>atualizado_em</code> posterior à anterior, e os testes de SCD tipo 2 (#17) enxergam as alterações feitas na origem. Cada tabela tem um índice nessa coluna.</p>
+<h2 id="tabelas-de-dominio">Tabelas de domínio<a class="headerlink" href="#tabelas-de-dominio" title="Permanent link">&para;</a></h2>
+<h3 id="municipio-12"><code>municipio</code> (12)<a class="headerlink" href="#municipio-12" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Coluna</th>
+<th>Tipo</th>
+<th>Restrição</th>
+<th>Origem</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ibge</code></td>
+<td><code>char(7)</code></td>
+<td>PK</td>
+<td>código IBGE</td>
+</tr>
+<tr>
+<td><code>nome</code></td>
+<td><code>varchar</code></td>
+<td>não nulo, única</td>
+<td>nome oficial</td>
+</tr>
+<tr>
+<td><code>fonte</code></td>
+<td><code>varchar</code></td>
+<td><code>CHECK</code> em ('Betha', 'Atende.net')</td>
+<td>portal de origem</td>
+</tr>
+<tr>
+<td><code>data_coleta</code></td>
+<td><code>date</code></td>
+<td>não nulo</td>
+<td>dia em que os dados do município foram coletados</td>
+</tr>
+</tbody>
+</table>
+<h3 id="funcao-28"><code>funcao</code> (28)<a class="headerlink" href="#funcao-28" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Coluna</th>
+<th>Tipo</th>
+<th>Restrição</th>
+<th>Origem</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>codigo</code></td>
+<td><code>smallint</code></td>
+<td>PK</td>
+<td>código nacional da função (Portaria MOG 42/1999), como 10 = Saúde</td>
+</tr>
+<tr>
+<td><code>nome</code></td>
+<td><code>varchar</code></td>
+<td>não nulo, única</td>
+<td>nome oficial</td>
+</tr>
+</tbody>
+</table>
+<p>O Betha publica só o nome da função, às vezes com os acentos perdidos na origem (<code>Sade</code>, <code>Educao</code>). O código é obtido comparando o nome com a tabela oficial. O Atende.net não publica a função.</p>
+<h3 id="elemento_despesa-50"><code>elemento_despesa</code> (50)<a class="headerlink" href="#elemento_despesa-50" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Coluna</th>
+<th>Tipo</th>
+<th>Restrição</th>
+<th>Origem</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>codigo</code></td>
+<td><code>char(2)</code></td>
+<td>PK</td>
+<td>elemento de despesa nacional (Portaria 163/2001), como 30 = Material de Consumo</td>
+</tr>
+<tr>
+<td><code>nome</code></td>
+<td><code>varchar</code></td>
+<td>não nulo</td>
+<td>nome oficial</td>
+</tr>
+</tbody>
+</table>
+<p>No Betha, o elemento corresponde aos dígitos 5 e 6 do código de 14 dígitos. Os dígitos seguintes são o desdobramento de cada prefeitura e não são comparáveis entre municípios.</p>
+<p>O Atende.net publica só a descrição do subelemento. Ela é convertida para o elemento assim:</p>
+<ol>
+<li>pela correspondência entre descrição e elemento observada no Betha, quando um elemento responde por 95% ou mais dos casos (~90% dos empenhos);</li>
+<li>entre 36 (serviço de pessoa física) e 39 (pessoa jurídica), pelo tipo do documento do credor (CPF ou CNPJ);</li>
+<li>pelas descrições abreviadas de Morro da Fumaça, por uma tabela manual de cerca de 12 linhas, documentada no notebook.</li>
+</ol>
+<p>O que não se resolver fica com elemento nulo, e a quantidade é registrada.</p>
+<h2 id="cadastros">Cadastros<a class="headerlink" href="#cadastros" title="Permanent link">&para;</a></h2>
+<h3 id="credor-28757"><code>credor</code> (28.757)<a class="headerlink" href="#credor-28757" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Coluna</th>
+<th>Tipo</th>
+<th>Restrição</th>
+<th>Origem</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id_credor</code></td>
+<td><code>integer</code></td>
+<td>PK</td>
+<td>gerado</td>
+</tr>
+<tr>
+<td><code>documento</code></td>
+<td><code>varchar(18)</code></td>
+<td></td>
+<td>CPF/CNPJ como publicado, só dígitos e <code>*</code></td>
+</tr>
+<tr>
+<td><code>nome</code></td>
+<td><code>varchar</code></td>
+<td>não nulo</td>
+<td>nome normalizado, em maiúsculas</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>única (<code>documento</code>, <code>nome</code>)</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>CPF nunca é gravado completo. Quando a fonte publica o CPF inteiro, ele é mascarado no padrão <code>***XXXXXX**</code> (os seis dígitos do meio, como vários portais já fazem). Isso também faz a mesma pessoa coincidir entre municípios que publicam o CPF completo e os que publicam mascarado.</p>
+<p>O documento vem mascarado de formas diferentes em cada município, e o mesmo documento mascarado pertence a pessoas diferentes 1.485 vezes. Por isso a identificação usa o par.</p>
+<p>O tipo de pessoa não é guardado: ele se deduz do formato do documento (11 ou 14 posições). Guardá-lo criaria uma dependência de parte da chave.</p>
+<p>Os emitentes de documentos fiscais e os beneficiários de pagamentos extraorçamentários também entram nesta tabela.</p>
+<h3 id="material-84996"><code>material</code> (84.996)<a class="headerlink" href="#material-84996" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Coluna</th>
+<th>Tipo</th>
+<th>Restrição</th>
+<th>Origem</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id_material</code></td>
+<td><code>integer</code></td>
+<td>PK</td>
+<td>gerado</td>
+</tr>
+<tr>
+<td><code>descricao</code></td>
+<td><code>varchar</code></td>
+<td>não nulo</td>
+<td>descrição do item, normalizada</td>
+</tr>
+<tr>
+<td><code>unidade_medida</code></td>
+<td><code>varchar</code></td>
+<td>não nulo</td>
+<td>unidade, normalizada</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>única (<code>descricao</code>, <code>unidade_medida</code>)</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>Algumas descrições passam do tamanho máximo de um índice comum do PostgreSQL (2,7 KB). A unicidade é garantida por um índice sobre o hash <code>md5</code> da descrição.</p>
+<h3 id="documento_fiscal-384114"><code>documento_fiscal</code> (384.114)<a class="headerlink" href="#documento_fiscal-384114" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Coluna</th>
+<th>Tipo</th>
+<th>Restrição</th>
+<th>Origem</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id_documento</code></td>
+<td><code>bigint</code></td>
+<td>PK</td>
+<td>gerado</td>
+</tr>
+<tr>
+<td><code>id_emitente</code></td>
+<td><code>integer</code></td>
+<td>FK → <code>credor</code></td>
+<td>emitente</td>
+</tr>
+<tr>
+<td><code>tipo</code></td>
+<td><code>varchar</code></td>
+<td>não nulo</td>
+<td>Nota Fiscal, Recibo, Fatura...</td>
+</tr>
+<tr>
+<td><code>numero</code></td>
+<td><code>varchar</code></td>
+<td>não nulo</td>
+<td>número do documento</td>
+</tr>
+<tr>
+<td><code>data_emissao</code></td>
+<td><code>date</code></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>chave_acesso</code></td>
+<td><code>varchar(60)</code></td>
+<td></td>
+<td>chave de autenticação, só dígitos, quando houver</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>única (<code>id_emitente</code>, <code>tipo</code>, <code>numero</code>, <code>data_emissao</code>)</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>Recibos, guias e documentos "Outros" reutilizam números, e só a data de emissão os separa: sem ela, 10.966 documentos distintos seriam fundidos. O valor fica no vínculo com o empenho (<code>empenho_documento_fiscal</code>), porque uma nota dividida entre empenhos aparece em cada um com a parte que lhe cabe (6.506 casos).</p>
+<h2 id="execucao-da-despesa">Execução da despesa<a class="headerlink" href="#execucao-da-despesa" title="Permanent link">&para;</a></h2>
+<h3 id="empenho-458797"><code>empenho</code> (458.797)<a class="headerlink" href="#empenho-458797" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Coluna</th>
+<th>Tipo</th>
+<th>Restrição</th>
+<th>Origem</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id_empenho</code></td>
+<td><code>bigint</code></td>
+<td>PK</td>
+<td>gerado</td>
+</tr>
+<tr>
+<td><code>ibge</code></td>
+<td><code>char(7)</code></td>
+<td>FK → <code>municipio</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>id_origem</code></td>
+<td><code>varchar</code></td>
+<td>não nulo</td>
+<td>Betha: ID do registro no portal. Atende.net: entidade, número e ano</td>
+</tr>
+<tr>
+<td><code>entidade</code></td>
+<td><code>varchar</code></td>
+<td>não nulo</td>
+<td>prefeitura, fundo, câmara, autarquia</td>
+</tr>
+<tr>
+<td><code>numero</code></td>
+<td><code>integer</code></td>
+<td>não nulo</td>
+<td>número do empenho</td>
+</tr>
+<tr>
+<td><code>ano</code></td>
+<td><code>smallint</code></td>
+<td>não nulo</td>
+<td>exercício</td>
+</tr>
+<tr>
+<td><code>data_emissao</code></td>
+<td><code>date</code></td>
+<td>não nulo</td>
+<td></td>
+</tr>
+<tr>
+<td><code>tipo</code></td>
+<td><code>varchar</code></td>
+<td><code>CHECK</code> em ('Ordinário', 'Estimativo', 'Global')</td>
+<td>Atende.net: espécie, tirada das liquidações</td>
+</tr>
+<tr>
+<td><code>id_credor</code></td>
+<td><code>integer</code></td>
+<td>FK → <code>credor</code></td>
+<td>nulo em 1.118 empenhos do Betha publicados sem nome nem documento do credor</td>
+</tr>
+<tr>
+<td><code>codigo_elemento</code></td>
+<td><code>char(2)</code></td>
+<td>FK → <code>elemento_despesa</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>elemento_inferido</code></td>
+<td><code>boolean</code></td>
+<td>não nulo</td>
+<td>verdadeiro quando o elemento foi deduzido da descrição (Atende.net) e não informado pela fonte</td>
+</tr>
+<tr>
+<td><code>codigo_funcao</code></td>
+<td><code>smallint</code></td>
+<td>FK → <code>funcao</code></td>
+<td>nulo no Atende.net</td>
+</tr>
+<tr>
+<td><code>historico</code></td>
+<td><code>text</code></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>valor</code></td>
+<td><code>numeric(15,2)</code></td>
+<td>não nulo</td>
+<td>valor original do empenho, sem descontar anulações</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td>única (<code>ibge</code>, <code>id_origem</code>)</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>Os valores liquidado, pago e anulado não ficam no empenho: eles são a soma das tabelas filhas, e guardá-los criaria dados derivados que podem divergir. O Betha também publica um <code>valorEmpenhado</code>, mas ele não tem o mesmo significado em todos os municípios (às vezes já desconta as anulações) e vem vazio em 8.164 empenhos; por isso o valor é o original.</p>
+<h3 id="item_empenho-422161-so-betha"><code>item_empenho</code> (422.161, só Betha)<a class="headerlink" href="#item_empenho-422161-so-betha" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Coluna</th>
+<th>Tipo</th>
+<th>Restrição</th>
+<th>Origem</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id_empenho</code></td>
+<td><code>bigint</code></td>
+<td>PK, FK → <code>empenho</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>sequencia</code></td>
+<td><code>smallint</code></td>
+<td>PK</td>
+<td>posição do item no empenho</td>
+</tr>
+<tr>
+<td><code>id_material</code></td>
+<td><code>integer</code></td>
+<td>FK → <code>material</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>quantidade</code></td>
+<td><code>numeric(18,4)</code></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>valor_unitario</code></td>
+<td><code>numeric(18,4)</code></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>valor_total</code></td>
+<td><code>numeric(15,2)</code></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>O valor total é guardado porque não é derivado: em 10.852 itens (2,6%) o total publicado difere de quantidade × valor unitário.</p>
+<h3 id="empenho_documento_fiscal-444553-so-betha"><code>empenho_documento_fiscal</code> (444.553, só Betha)<a class="headerlink" href="#empenho_documento_fiscal-444553-so-betha" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Coluna</th>
+<th>Tipo</th>
+<th>Restrição</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id_empenho</code></td>
+<td><code>bigint</code></td>
+<td>PK, FK → <code>empenho</code></td>
+</tr>
+<tr>
+<td><code>id_documento</code></td>
+<td><code>bigint</code></td>
+<td>PK, FK → <code>documento_fiscal</code></td>
+</tr>
+<tr>
+<td><code>valor</code></td>
+<td><code>numeric(15,2)</code></td>
+<td>não nulo; parte do documento atribuída ao empenho</td>
+</tr>
+</tbody>
+</table>
+<h3 id="anulacao_empenho-47020-so-betha"><code>anulacao_empenho</code> (47.020, só Betha)<a class="headerlink" href="#anulacao_empenho-47020-so-betha" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Coluna</th>
+<th>Tipo</th>
+<th>Restrição</th>
+<th>Origem</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id_empenho</code></td>
+<td><code>bigint</code></td>
+<td>PK, FK → <code>empenho</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>sequencia</code></td>
+<td><code>smallint</code></td>
+<td>PK</td>
+<td>posição da anulação no empenho</td>
+</tr>
+<tr>
+<td><code>data</code></td>
+<td><code>date</code></td>
+<td>não nulo</td>
+<td></td>
+</tr>
+<tr>
+<td><code>tipo</code></td>
+<td><code>varchar</code></td>
+<td><code>CHECK</code> em ('Parcial', 'Total')</td>
+<td></td>
+</tr>
+<tr>
+<td><code>motivo</code></td>
+<td><code>text</code></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>valor</code></td>
+<td><code>numeric(15,2)</code></td>
+<td>não nulo</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h3 id="liquidacao-546537"><code>liquidacao</code> (546.537)<a class="headerlink" href="#liquidacao-546537" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Coluna</th>
+<th>Tipo</th>
+<th>Restrição</th>
+<th>Origem</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id_liquidacao</code></td>
+<td><code>bigint</code></td>
+<td>PK</td>
+<td>gerado</td>
+</tr>
+<tr>
+<td><code>id_empenho</code></td>
+<td><code>bigint</code></td>
+<td>FK → <code>empenho</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>numero</code></td>
+<td><code>varchar</code></td>
+<td>não nulo</td>
+<td>Betha: <code>idLiquidacao</code>. Atende.net: número da liquidação</td>
+</tr>
+<tr>
+<td><code>data</code></td>
+<td><code>date</code></td>
+<td>não nulo</td>
+<td></td>
+</tr>
+<tr>
+<td><code>valor</code></td>
+<td><code>numeric(15,2)</code></td>
+<td>não nulo</td>
+<td></td>
+</tr>
+<tr>
+<td><code>valor_anulado</code></td>
+<td><code>numeric(15,2)</code></td>
+<td></td>
+<td>soma das anulações da liquidação; nulo no Atende.net, que não publica</td>
+</tr>
+</tbody>
+</table>
+<h3 id="retencao-275193"><code>retencao</code> (275.193)<a class="headerlink" href="#retencao-275193" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Coluna</th>
+<th>Tipo</th>
+<th>Restrição</th>
+<th>Origem</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id_retencao</code></td>
+<td><code>bigint</code></td>
+<td>PK</td>
+<td>gerado</td>
+</tr>
+<tr>
+<td><code>id_liquidacao</code></td>
+<td><code>bigint</code></td>
+<td>FK → <code>liquidacao</code></td>
+<td>Betha</td>
+</tr>
+<tr>
+<td><code>id_empenho</code></td>
+<td><code>bigint</code></td>
+<td>FK → <code>empenho</code></td>
+<td>Atende.net, que só informa o empenho</td>
+</tr>
+<tr>
+<td><code>data</code></td>
+<td><code>date</code></td>
+<td>não nulo</td>
+<td></td>
+</tr>
+<tr>
+<td><code>valor</code></td>
+<td><code>numeric(15,2)</code></td>
+<td>não nulo</td>
+<td></td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td><code>CHECK</code>: exatamente uma das duas FKs preenchida</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>As duas ligações nunca são preenchidas juntas. Quando a retenção pertence a uma liquidação, o empenho se obtém por ela, e repeti-lo criaria dependência transitiva.</p>
+<h3 id="pagamento-575084"><code>pagamento</code> (575.084)<a class="headerlink" href="#pagamento-575084" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Coluna</th>
+<th>Tipo</th>
+<th>Restrição</th>
+<th>Origem</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id_pagamento</code></td>
+<td><code>bigint</code></td>
+<td>PK</td>
+<td>gerado</td>
+</tr>
+<tr>
+<td><code>id_empenho</code></td>
+<td><code>bigint</code></td>
+<td>FK → <code>empenho</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>numero_ordem</code></td>
+<td><code>varchar</code></td>
+<td></td>
+<td>ordem de pagamento (Atende.net)</td>
+</tr>
+<tr>
+<td><code>data</code></td>
+<td><code>date</code></td>
+<td>não nulo</td>
+<td></td>
+</tr>
+<tr>
+<td><code>valor</code></td>
+<td><code>numeric(15,2)</code></td>
+<td>não nulo</td>
+<td></td>
+</tr>
+<tr>
+<td><code>valor_anulado</code></td>
+<td><code>numeric(15,2)</code></td>
+<td></td>
+<td>soma das anulações do pagamento; nulo no Atende.net</td>
+</tr>
+<tr>
+<td><code>historico</code></td>
+<td><code>text</code></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="outras-despesas">Outras despesas<a class="headerlink" href="#outras-despesas" title="Permanent link">&para;</a></h2>
+<h3 id="diaria-26808"><code>diaria</code> (26.808)<a class="headerlink" href="#diaria-26808" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Coluna</th>
+<th>Tipo</th>
+<th>Restrição</th>
+<th>Origem</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id_diaria</code></td>
+<td><code>bigint</code></td>
+<td>PK</td>
+<td>gerado</td>
+</tr>
+<tr>
+<td><code>ibge</code></td>
+<td><code>char(7)</code></td>
+<td>FK → <code>municipio</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>id_credor</code></td>
+<td><code>integer</code></td>
+<td>FK → <code>credor</code></td>
+<td>servidor</td>
+</tr>
+<tr>
+<td><code>entidade</code></td>
+<td><code>varchar</code></td>
+<td>não nulo</td>
+<td></td>
+</tr>
+<tr>
+<td><code>cargo</code></td>
+<td><code>varchar</code></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>data_inicio</code></td>
+<td><code>date</code></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>data_fim</code></td>
+<td><code>date</code></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>destino</code></td>
+<td><code>varchar</code></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>finalidade</code></td>
+<td><code>text</code></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>quantidade</code></td>
+<td><code>numeric(6,2)</code></td>
+<td></td>
+<td>número de diárias</td>
+</tr>
+<tr>
+<td><code>valor</code></td>
+<td><code>numeric(15,2)</code></td>
+<td>não nulo</td>
+<td>valor total das diárias</td>
+</tr>
+</tbody>
+</table>
+<p>O valor unitário não é guardado, porque é valor ÷ quantidade. Treviso só publica o valor total.</p>
+<h3 id="pagamento_extraorcamentario-153235-so-betha"><code>pagamento_extraorcamentario</code> (153.235, só Betha)<a class="headerlink" href="#pagamento_extraorcamentario-153235-so-betha" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Coluna</th>
+<th>Tipo</th>
+<th>Restrição</th>
+<th>Origem</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id_pagamento_extra</code></td>
+<td><code>bigint</code></td>
+<td>PK</td>
+<td>gerado</td>
+</tr>
+<tr>
+<td><code>ibge</code></td>
+<td><code>char(7)</code></td>
+<td>FK → <code>municipio</code></td>
+<td></td>
+</tr>
+<tr>
+<td><code>conta</code></td>
+<td><code>varchar</code></td>
+<td></td>
+<td>classificação da conta extraorçamentária (vazia em 375 contas)</td>
+</tr>
+<tr>
+<td><code>id_credor</code></td>
+<td><code>integer</code></td>
+<td>FK → <code>credor</code></td>
+<td>beneficiário</td>
+</tr>
+<tr>
+<td><code>data</code></td>
+<td><code>date</code></td>
+<td>não nulo</td>
+<td></td>
+</tr>
+<tr>
+<td><code>valor</code></td>
+<td><code>numeric(15,2)</code></td>
+<td>não nulo</td>
+<td></td>
+</tr>
+<tr>
+<td><code>historico</code></td>
+<td><code>text</code></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="decisoes-de-normalizacao">Decisões de normalização<a class="headerlink" href="#decisoes-de-normalizacao" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Entidade como texto, sem tabela própria.</strong> Prefeitura, fundos e câmara de cada município somam poucas dezenas de linhas. Uma tabela <code>entidade</code> seria a 16ª, abaixo de 10 mil linhas, e derrubaria a proporção para 75%. A entidade não determina nenhum outro atributo do empenho, então mantê-la como texto não fere a 3FN.</li>
+<li><strong>Sem valores derivados.</strong> Os totais liquidado e pago do empenho e o valor unitário da diária são calculáveis a partir de outras colunas (o unitário da diária é sempre valor ÷ quantidade, conferido nos 21.684 registros do Betha).</li>
+<li><strong>Sem dados bancários.</strong> Banco, agência e conta dos pagamentos são da prefeitura, não do credor, e não entram em nenhuma análise.</li>
+<li><strong>Tipo de pagamento e categoria do empenho ficam fora.</strong> Ambos têm grafias diferentes em cada município (27 variações para o tipo de pagamento) e não acrescentam informação comparável.</li>
+<li><strong>Restos a pagar anteriores a 2023.</strong> Liquidações e pagamentos de empenhos emitidos antes do período ficam fora, porque o empenho de origem não está na base.</li>
+</ul>
+<h2 id="o-que-mudou-em-relacao-ao-modelo-anterior">O que mudou em relação ao modelo anterior<a class="headerlink" href="#o-que-mudou-em-relacao-ao-modelo-anterior" title="Permanent link">&para;</a></h2>
+<p>O <a href="../modelagem/">modelo anterior</a> usava só Criciúma e também tinha 15 tabelas, mas só 3 delas passavam de 10 mil linhas.</p>
+<table>
+<thead>
+<tr>
+<th>Modelo anterior (Criciúma)</th>
+<th>Modelo atual (AMREC)</th>
+<th>Motivo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>exercicio</code></td>
+<td>coluna <code>ano</code></td>
+<td>4 linhas; o ano não determina nenhum outro atributo</td>
+</tr>
+<tr>
+<td><code>orgao</code>, <code>unidade</code>, <code>subfuncao</code>, <code>recurso</code></td>
+<td>fora do modelo</td>
+<td>não comparáveis entre municípios e abaixo de 10 mil linhas</td>
+</tr>
+<tr>
+<td><code>elemento</code> (desdobramento local)</td>
+<td><code>elemento_despesa</code> (elemento nacional, 2 dígitos)</td>
+<td>comparável entre os 12 municípios e deduzível no Atende.net</td>
+</tr>
+<tr>
+<td><code>dotacao</code>, <code>empenho_dotacao</code>, <code>fonte_dotacao</code>, <code>suplementacao</code></td>
+<td>fora do modelo</td>
+<td>8.608 dotações nas 10 cidades do Betha; o Atende.net não publica dotação</td>
+</tr>
+<tr>
+<td><code>emenda</code></td>
+<td>fora do modelo</td>
+<td>40 registros</td>
+</tr>
+<tr>
+<td><code>empenho</code>, <code>diaria</code>, <code>credor</code>, <code>funcao</code></td>
+<td>mantidas, com novas colunas</td>
+<td></td>
+</tr>
+<tr>
+<td>—</td>
+<td><code>municipio</code>, <code>material</code>, <code>item_empenho</code>, <code>documento_fiscal</code>, <code>empenho_documento_fiscal</code>, <code>anulacao_empenho</code>, <code>liquidacao</code>, <code>retencao</code>, <code>pagamento</code>, <code>pagamento_extraorcamentario</code></td>
+<td>fases da despesa (liquidação, pagamento) e detalhes do empenho publicados pelo portal</td>
+</tr>
+</tbody>
+</table>
+<p>Também mudaram três regras do modelo anterior:</p>
+<ul>
+<li><strong>Valores derivados.</strong> O modelo anterior guardava no empenho os valores liquidado e pago, como o portal publica. O atual os obtém das tabelas de liquidação e pagamento.</li>
+<li><strong>Chave do empenho.</strong> Antes era <code>(ano, id_origem)</code>; agora é um ID gerado, com <code>(ibge, id_origem)</code> como chave única, porque o ID do portal só é único dentro de cada município.</li>
+<li><strong>Proteção de dados.</strong> Antes, a cópia pública esvaziava o documento das emendas. Agora, CPF nunca é gravado completo em nenhuma tabela, e CNPJ é mantido, por ser dado público de empresa.</li>
+</ul>
+<h2 id="diferencas-em-relacao-a-pratica-de-mercado">Diferenças em relação à prática de mercado<a class="headerlink" href="#diferencas-em-relacao-a-pratica-de-mercado" title="Permanent link">&para;</a></h2>
+<p>Duas escolhas deste modelo vêm do requisito do trabalho (pelo menos 80% das tabelas com 10 mil linhas ou mais), e não seriam feitas num banco de produção:</p>
+<ul>
+<li><strong>Entidade sem tabela própria.</strong> Num sistema real, <code>entidade</code> seria uma tabela, mesmo pequena.</li>
+<li><strong>Unidade, subfunção, programa, ação e fonte de recurso fora do modelo.</strong> Num sistema real, elas ficariam como tabelas de domínio. Aqui, além de pequenas, não são comparáveis entre municípios (cada prefeitura nomeia suas unidades) e não entram nas análises previstas.</li>
+</ul>
+<p>Nenhuma das duas fere a 3FN.</p>
+<p>Este é o modelo de <strong>origem</strong>, normalizado para garantir integridade. Para análise, o padrão é montar depois um modelo dimensional (fatos e dimensões), que desnormaliza de propósito a partir deste.</p></div>
+            </div>
+        </div>
+
+        <footer class="col-md-12">
+            <hr>
+            <p>Documentation built with <a href="https://www.mkdocs.org/">MkDocs</a>.</p>
+        </footer>
+        <script src="../js/bootstrap.bundle.min.js"></script>
+        <script>
+            var base_url = "..",
+                shortcuts = {"help": 191, "next": 78, "previous": 80, "search": 83};
+        </script>
+        <script src="../js/base.js"></script>
+        <script src="../search/main.js"></script>
+
+        <div class="modal" id="mkdocs_search_modal" tabindex="-1" role="dialog" aria-labelledby="searchModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="searchModalLabel">Search</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>From here you can search these documents. Enter your search terms below.</p>
+                <form>
+                    <div class="form-group">
+                        <input type="search" class="form-control" placeholder="Search..." id="mkdocs-search-query" title="Type search term here">
+                    </div>
+                </form>
+                <div id="mkdocs-search-results" data-no-results-text="No results found"></div>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div><div class="modal" id="mkdocs_keyboard_modal" tabindex="-1" role="dialog" aria-labelledby="keyboardModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="keyboardModalLabel">Keyboard Shortcuts</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th style="width: 20%;">Keys</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="help shortcut"><kbd>?</kbd></td>
+                    <td>Open this help</td>
+                  </tr>
+                  <tr>
+                    <td class="next shortcut"><kbd>n</kbd></td>
+                    <td>Next page</td>
+                  </tr>
+                  <tr>
+                    <td class="prev shortcut"><kbd>p</kbd></td>
+                    <td>Previous page</td>
+                  </tr>
+                  <tr>
+                    <td class="search shortcut"><kbd>s</kbd></td>
+                    <td>Search</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div>
+
+    </body>
+</html>

@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        
+        
+        <link rel="canonical" href="https://02kamk.github.io/Trabalho_Final_Engenharia_de_Dados/dashboard/">
+        <link rel="shortcut icon" href="../img/favicon.ico">
+        <title>Dashboard - Despesas públicas da AMREC</title>
+        <link href="../css/bootstrap.min.css" rel="stylesheet">
+        <link href="../css/fontawesome.min.css" rel="stylesheet">
+        <link href="../css/brands.min.css" rel="stylesheet">
+        <link href="../css/solid.min.css" rel="stylesheet">
+        <link href="../css/v4-font-face.min.css" rel="stylesheet">
+        <link href="../css/base.css" rel="stylesheet">
+        <link id="hljs-light" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" >
+        <link id="hljs-dark" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github-dark.min.css" disabled>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script>hljs.highlightAll();</script> 
+    </head>
+
+    <body>
+        <div class="navbar fixed-top navbar-expand-lg navbar-dark bg-primary">
+            <div class="container">
+                <a class="navbar-brand" href="..">Despesas públicas da AMREC</a>
+                <!-- Expander button -->
+                <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar-collapse" aria-controls="navbar-collapse" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <!-- Expanded navigation -->
+                <div id="navbar-collapse" class="navbar-collapse collapse">
+                        <!-- Main navigation -->
+                        <ul class="nav navbar-nav">
+                            <li class="nav-item">
+                                <a href=".." class="nav-link">Projeto</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../arquitetura/" class="nav-link">Arquitetura</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../coleta-amrec/" class="nav-link">Coleta da AMREC</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../fontes/" class="nav-link">Fontes e inventário</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../modelo/" class="nav-link">Modelo de dados</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../modelagem/" class="nav-link">Modelo anterior</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../banco/" class="nav-link">Banco de origem</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../azure/" class="nav-link">Pipeline no Azure com Airflow</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../databricks/" class="nav-link">Lakehouse no Databricks (anterior)</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../gold/" class="nav-link">Camada Gold</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="./" class="nav-link active" aria-current="page">Dashboard</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../minio/" class="nav-link">MVP local (MinIO e Airflow)</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../validacao/" class="nav-link">Validação</a>
+                            </li>
+                        </ul>
+
+                    <ul class="nav navbar-nav ms-md-auto">
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" data-bs-toggle="modal" data-bs-target="#mkdocs_search_modal">
+                                <i class="fa fa-search"></i> Search
+                            </a>
+                        </li>
+                            <li class="nav-item">
+                                <a rel="prev" href="../gold/" class="nav-link">
+                                    <i class="fa fa-arrow-left"></i> Previous
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a rel="next" href="../minio/" class="nav-link">
+                                    Next <i class="fa fa-arrow-right"></i>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="https://github.com/02kamk/Trabalho_Final_Engenharia_de_Dados/edit/master/docs/dashboard.md" class="nav-link"><i class="fa-brands fa-github"></i> Edit on GitHub</a>
+                            </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="row">
+                    <div class="col-md-3"><div class="navbar-expand-md bs-sidebar hidden-print affix" role="complementary">
+    <div class="navbar-header">
+        <button type="button" class="navbar-toggler collapsed" data-bs-toggle="collapse" data-bs-target="#toc-collapse" title="Table of Contents">
+            <span class="fa fa-angle-down"></span>
+        </button>
+    </div>
+
+    
+    <div id="toc-collapse" class="navbar-collapse collapse card bg-body-tertiary">
+        <ul class="nav flex-column">
+            
+            <li class="nav-item" data-bs-level="1"><a href="#dashboard" class="nav-link">Dashboard</a>
+              <ul class="nav flex-column">
+            <li class="nav-item" data-bs-level="2"><a href="#conexao-com-a-gold" class="nav-link">Conexão com a Gold</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#modelo-semantico" class="nav-link">Modelo semântico</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#indicadores" class="nav-link">Indicadores</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#graficos" class="nav-link">Gráficos</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#limitacoes-dos-dados" class="nav-link">Limitações dos dados</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+              </ul>
+            </li>
+        </ul>
+    </div>
+</div></div>
+                    <div class="col-md-9" role="main">
+
+<h1 id="dashboard">Dashboard<a class="headerlink" href="#dashboard" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p>Issues <a href="https://github.com/02kamk/Trabalho_Final_Engenharia_de_Dados/issues/20">#20</a> (KPIs e métricas),
+<a href="https://github.com/02kamk/Trabalho_Final_Engenharia_de_Dados/issues/21">#21</a> (conexão com a Gold) e
+<a href="https://github.com/02kamk/Trabalho_Final_Engenharia_de_Dados/issues/22">#22</a> (dashboard One Page View).</p>
+</blockquote>
+<p><img alt="Página Visão geral do dashboard, ano de 2025" src="../img/dashboard/visao_geral.png" /></p>
+<p>O dashboard é um relatório do Power BI salvo como projeto (<code>.pbip</code>) na pasta <code>Power BI/</code>. Nesse formato o modelo
+semântico fica em TMDL e o relatório em PBIR, ambos em texto, então as mudanças aparecem no Git como qualquer outro
+arquivo do repositório.</p>
+<table>
+<thead>
+<tr>
+<th>Pasta</th>
+<th>Conteúdo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Power BI/dashboard_amrec.pbip</code></td>
+<td>Arquivo que se abre no Power BI Desktop</td>
+</tr>
+<tr>
+<td><code>Power BI/dashboard_amrec.SemanticModel/</code></td>
+<td>Modelo: tabelas, relacionamentos e medidas (TMDL)</td>
+</tr>
+<tr>
+<td><code>Power BI/dashboard_amrec.Report/</code></td>
+<td>Páginas, visuais e o tema <code>AMREC.json</code> (PBIR)</td>
+</tr>
+</tbody>
+</table>
+<p>O cache de dados (<code>.pbi/cache.abf</code>) e as configurações locais (<code>.pbi/localSettings.json</code>) ficam fora do Git.</p>
+<h2 id="conexao-com-a-gold">Conexão com a Gold<a class="headerlink" href="#conexao-com-a-gold" title="Permanent link">&para;</a></h2>
+<p>O Power BI lê as tabelas Delta direto do Azure Data Lake Storage, sem banco intermediário:</p>
+<pre><code class="language-text">https://amreclakekm.dfs.core.windows.net/datalake-amrec/gold/&lt;tabela&gt;/
+</code></pre>
+<p>O endereço base está no parâmetro <code>UrlGold</code>, e cada tabela é lida com <code>DeltaLake.Table</code>. A barra no fim do endereço
+é obrigatória: sem ela o conector responde "Não há tabela Delta válida neste local".</p>
+<pre><code class="language-powerquery">let
+    Pasta = AzureStorage.DataLake(UrlGold &amp; &quot;/fato_empenho/&quot;, [HierarchicalNavigation = true]),
+    Tabela = DeltaLake.Table(Pasta)
+in
+    Tabela
+</code></pre>
+<p><code>DeltaLake.Table</code> lê só os arquivos da versão atual de cada tabela. Ler os <code>.parquet</code> da pasta diretamente
+duplicaria valores, porque o <code>MERGE</code> da Gold deixa arquivos de versões antigas.</p>
+<h3 id="como-abrir">Como abrir<a class="headerlink" href="#como-abrir" title="Permanent link">&para;</a></h3>
+<ol>
+<li>Abrir <code>Power BI/dashboard_amrec.pbip</code> no Power BI Desktop.</li>
+<li>Clicar em <strong>Atualizar</strong>. Na primeira vez o Power BI pede a credencial: escolher <strong>Chave da conta</strong> e informar a
+   chave de acesso da conta <code>amreclakekm</code> (Azure: amreclakekm → Segurança + rede → Chaves de acesso). Aplicar a
+   credencial no nível <code>https://amreclakekm.dfs.core.windows.net/</code> para valer para todas as tabelas.</li>
+</ol>
+<h2 id="modelo-semantico">Modelo semântico<a class="headerlink" href="#modelo-semantico" title="Permanent link">&para;</a></h2>
+<p>O modelo usa as tabelas da Gold sem tabelas auxiliares criadas no Power BI. Os filtros de ano e município vêm da
+<code>dim_data</code> e da <code>dim_municipio</code>, e os indicadores são medidas sobre o fato. As tabelas <code>agg_</code> da Gold não são
+usadas: elas repetiriam no Power BI uma lógica que as medidas já calculam a partir do fato.</p>
+<pre><code class="language-text">                      dim_data
+                          │
+fato_populacao ── dim_municipio ── fato_empenho ── dim_funcao          Medidas
+                          │
+                 dim_elemento_despesa
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Decisão</th>
+<th>Motivo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fato_populacao</code> filtrada por ano com <code>TREATAS</code></td>
+<td>O grão é município × ano, sem chave de data; o ano escolhido na <code>dim_data</code> é aplicado por relacionamento virtual</td>
+</tr>
+<tr>
+<td><code>dim_data</code> marcada como tabela de datas e data/hora automática desligada</td>
+<td>Evita as tabelas de data ocultas que o Power BI cria para cada coluna de data</td>
+</tr>
+<tr>
+<td>Tabela <code>Medidas</code> separada, com pastas (Base, KPIs, Comparação, Gráficos, Formatação)</td>
+<td>Medidas num só lugar, reaproveitadas umas pelas outras</td>
+</tr>
+<tr>
+<td>Agregação implícita desligada e colunas técnicas ocultas (<code>sk_*</code>, colunas de SCD2, valores do fato)</td>
+<td>Todo número do relatório sai de uma medida documentada</td>
+</tr>
+<tr>
+<td><code>ordem_area</code> calculada no Power Query da <code>dim_funcao</code></td>
+<td>Ordena as áreas (Educação, Saúde, Urbanismo, Administração, Outras); em DAX ela criaria dependência circular com a coluna <code>area</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="indicadores">Indicadores<a class="headerlink" href="#indicadores" title="Permanent link">&para;</a></h2>
+<p>Os quatro KPIs seguem as fórmulas definidas em <a href="../gold/#indicadores">Camada Gold</a>, calculadas sobre o fato.</p>
+<table>
+<thead>
+<tr>
+<th>KPI</th>
+<th>Medida</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Total empenhado</td>
+<td><code>SUM ( fato_empenho[valor_empenhado] )</code></td>
+</tr>
+<tr>
+<td>Empenhado por habitante</td>
+<td><code>DIVIDE ( [Empenhado], [População] )</code></td>
+</tr>
+<tr>
+<td>% do empenhado com pessoal</td>
+<td><code>DIVIDE ( CALCULATE ( [Empenhado], KEEPFILTERS ( dim_elemento_despesa[grupo_despesa] = "Pessoal" ) ), [Empenhado] )</code></td>
+</tr>
+<tr>
+<td>% do empenhado com saúde</td>
+<td><code>DIVIDE ( CALCULATE ( [Empenhado], KEEPFILTERS ( dim_funcao[area] = "Saúde" ) ), [Empenhado com função informada] )</code></td>
+</tr>
+</tbody>
+</table>
+<p>O denominador do % com saúde é só o empenhado com função informada, para que Treviso e Morro da Fumaça (Atende.net,
+sem função) não reduzam o percentual.</p>
+<h3 id="comparacao-com-o-ano-anterior">Comparação com o ano anterior<a class="headerlink" href="#comparacao-com-o-ano-anterior" title="Permanent link">&para;</a></h3>
+<p>Cada KPI mostra a variação em relação ao ano anterior: relativa (%) nos valores e em pontos percentuais (p.p.) nos
+percentuais. O filtro de ano aceita um ano por vez.</p>
+<p>O ano corrente é parcial, então ele é comparado com o <strong>mesmo período</strong> do ano anterior, e não com o ano inteiro.
+A data de corte é a coleta mais antiga entre os municípios (<code>dim_municipio[data_coleta]</code>, versões atuais); nos anos
+fechados é 31/12.</p>
+<pre><code class="language-dax">CALCULATE (
+    [Empenhado],
+    REMOVEFILTERS ( dim_data ),
+    DATESBETWEEN ( dim_data[data], DATE ( Ano - 1, 1, 1 ), EDATE ( Corte, -12 ) )
+)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Ano</th>
+<th>Total empenhado</th>
+<th>Comparação</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2023</td>
+<td>R$ 2.556.957.857</td>
+<td>Sem ano anterior para comparar</td>
+</tr>
+<tr>
+<td>2024</td>
+<td>R$ 2.755.116.697</td>
+<td>▲ 7,7% vs 2023</td>
+</tr>
+<tr>
+<td>2025</td>
+<td>R$ 2.906.831.009</td>
+<td>▲ 5,5% vs 2024</td>
+</tr>
+<tr>
+<td>2026</td>
+<td>R$ 3.269.305.554</td>
+<td>▲ 29,0% vs 2025 até 17/11</td>
+</tr>
+</tbody>
+</table>
+<p>As variações aparecem em cinza, sem verde ou vermelho: gastar mais ou menos não é, por si só, bom ou ruim.</p>
+<h2 id="graficos">Gráficos<a class="headerlink" href="#graficos" title="Permanent link">&para;</a></h2>
+<h3 id="empenhado-por-municipio-e-grupo-de-despesa">Empenhado por município e grupo de despesa<a class="headerlink" href="#empenhado-por-municipio-e-grupo-de-despesa" title="Permanent link">&para;</a></h3>
+<p>Barras empilhadas por município, com o grupo de despesa (<code>dim_elemento_despesa[grupo_despesa]</code>) como série e o
+total de cada município na ponta. A medida é <code>Empenhado em milhões de reais</code> (<code>[Empenhado] / 1.000.000</code>), para que
+os rótulos fiquem sem sigla; a unidade está no título e o valor completo aparece no tooltip.</p>
+<table>
+<thead>
+<tr>
+<th>Grupo</th>
+<th>Cor</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pessoal</td>
+<td><code>#1B64BE</code></td>
+</tr>
+<tr>
+<td>Custeio</td>
+<td><code>#00A888</code></td>
+</tr>
+<tr>
+<td>Investimento</td>
+<td><code>#E76624</code></td>
+</tr>
+<tr>
+<td>Outros</td>
+<td><code>#9AA3AE</code></td>
+</tr>
+</tbody>
+</table>
+<p>A cor acompanha o grupo, não a posição: um filtro que remova um grupo não muda a cor dos outros. A paleta foi
+conferida para daltonismo (protanopia, deuteranopia e tritanopia) e contraste com o fundo.</p>
+<h3 id="gasto-por-habitante-por-area">Gasto por habitante por área<a class="headerlink" href="#gasto-por-habitante-por-area" title="Permanent link">&para;</a></h3>
+<p>Tabela de calor com os municípios nas linhas e as áreas nas colunas. Cada célula é o gasto por habitante do município
+na área:</p>
+<pre><code class="language-dax">DIVIDE ( [Empenhado com função informada], [População com função informada] )
+</code></pre>
+<p>A cor compara a célula com a <strong>mediana dos municípios</strong> na mesma área, em cinco faixas:</p>
+<table>
+<thead>
+<tr>
+<th>Faixa</th>
+<th>Gasto em relação à mediana</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>bem abaixo</td>
+<td>menos de 80%</td>
+</tr>
+<tr>
+<td>abaixo</td>
+<td>80% a 95%</td>
+</tr>
+<tr>
+<td>na mediana</td>
+<td>95% a 105%</td>
+</tr>
+<tr>
+<td>acima</td>
+<td>105% a 120%</td>
+</tr>
+<tr>
+<td>bem acima</td>
+<td>mais de 120%</td>
+</tr>
+</tbody>
+</table>
+<p>A referência é a mediana, e não a média ponderada pela população, porque a pergunta da tabela é como um município se
+compara com os outros. Na média ponderada Criciúma tem metade do peso (227 mil de 450 mil habitantes) e a referência
+passaria a ser, na prática, Criciúma. Municípios sem nenhum empenho registrado numa área ficam fora da mediana. Para
+ordenar os municípios por uma área, basta clicar no nome da coluna.</p>
+<p>Ao passar o mouse numa célula, um tooltip (página <code>Tooltip - composição da área</code>) mostra as funções de governo que
+compõem o valor, também por habitante. As barras somam o valor da célula. Na linha da mediana, o tooltip mostra a
+composição da região inteira.</p>
+<p>O que entra em cada área:</p>
+<table>
+<thead>
+<tr>
+<th>Área</th>
+<th>Funções (código nacional, Portaria MOG 42/1999)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Educação</td>
+<td>12</td>
+</tr>
+<tr>
+<td>Saúde</td>
+<td>10</td>
+</tr>
+<tr>
+<td>Urbanismo</td>
+<td>15</td>
+</tr>
+<tr>
+<td>Administração</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Outras</td>
+<td>Demais funções. Em 2025, as maiores são Transporte, Assistência Social, Saneamento, Encargos Especiais e Desporto e Lazer</td>
+</tr>
+</tbody>
+</table>
+<p>Cliques na tabela não filtram os KPIs nem o gráfico de municípios: um clique numa célula filtraria também a área e
+mudaria, por exemplo, o % com saúde.</p>
+<h2 id="limitacoes-dos-dados">Limitações dos dados<a class="headerlink" href="#limitacoes-dos-dados" title="Permanent link">&para;</a></h2>
+<p>Estas limitações estão escritas no rodapé da barra lateral do dashboard.</p>
+<table>
+<thead>
+<tr>
+<th>Limitação</th>
+<th>Efeito no dashboard</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Treviso e Morro da Fumaça (Atende.net) não informam a função de governo</td>
+<td>Ficam fora do % com saúde e da tabela de calor</td>
+</tr>
+<tr>
+<td>O Fundo Municipal de Saúde de Urussanga tem 1.212 empenhos em 2023, 148 em 2024 e nenhum em 2025 e 2026</td>
+<td>Urussanga aparece sem gasto com saúde a partir de 2025 e fica fora da mediana de saúde. É lacuna de coleta, não gasto zero</td>
+</tr>
+<tr>
+<td>Criciúma não tem empenhos de Previdência Social, Transporte nem Encargos Especiais</td>
+<td>A área "Outras" de Criciúma fica abaixo do real. Indica entidades (como o regime próprio de previdência) que a coleta não capturou</td>
+</tr>
+<tr>
+<td>O mapeamento elemento → grupo de despesa ainda é o provisório (ver <a href="../gold/">Camada Gold</a>)</td>
+<td>Elementos ambíguos (41, 42, 70, 91 e 92) ficam em "Outros"</td>
+</tr>
+<tr>
+<td>2026 é parcial (coleta de 16 e 17/11/2026)</td>
+<td>O ano é comparado com o mesmo período de 2025</td>
+</tr>
+</tbody>
+</table></div>
+            </div>
+        </div>
+
+        <footer class="col-md-12">
+            <hr>
+            <p>Documentation built with <a href="https://www.mkdocs.org/">MkDocs</a>.</p>
+        </footer>
+        <script src="../js/bootstrap.bundle.min.js"></script>
+        <script>
+            var base_url = "..",
+                shortcuts = {"help": 191, "next": 78, "previous": 80, "search": 83};
+        </script>
+        <script src="../js/base.js"></script>
+        <script src="../search/main.js"></script>
+
+        <div class="modal" id="mkdocs_search_modal" tabindex="-1" role="dialog" aria-labelledby="searchModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="searchModalLabel">Search</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>From here you can search these documents. Enter your search terms below.</p>
+                <form>
+                    <div class="form-group">
+                        <input type="search" class="form-control" placeholder="Search..." id="mkdocs-search-query" title="Type search term here">
+                    </div>
+                </form>
+                <div id="mkdocs-search-results" data-no-results-text="No results found"></div>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div><div class="modal" id="mkdocs_keyboard_modal" tabindex="-1" role="dialog" aria-labelledby="keyboardModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="keyboardModalLabel">Keyboard Shortcuts</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th style="width: 20%;">Keys</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="help shortcut"><kbd>?</kbd></td>
+                    <td>Open this help</td>
+                  </tr>
+                  <tr>
+                    <td class="next shortcut"><kbd>n</kbd></td>
+                    <td>Next page</td>
+                  </tr>
+                  <tr>
+                    <td class="prev shortcut"><kbd>p</kbd></td>
+                    <td>Previous page</td>
+                  </tr>
+                  <tr>
+                    <td class="search shortcut"><kbd>s</kbd></td>
+                    <td>Search</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div>
+
+    </body>
+</html>

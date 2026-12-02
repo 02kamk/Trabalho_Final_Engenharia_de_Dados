@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        
+        
+        <link rel="canonical" href="https://02kamk.github.io/Trabalho_Final_Engenharia_de_Dados/coleta-amrec/">
+        <link rel="shortcut icon" href="../img/favicon.ico">
+        <title>Coleta da AMREC - Despesas públicas da AMREC</title>
+        <link href="../css/bootstrap.min.css" rel="stylesheet">
+        <link href="../css/fontawesome.min.css" rel="stylesheet">
+        <link href="../css/brands.min.css" rel="stylesheet">
+        <link href="../css/solid.min.css" rel="stylesheet">
+        <link href="../css/v4-font-face.min.css" rel="stylesheet">
+        <link href="../css/base.css" rel="stylesheet">
+        <link id="hljs-light" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" >
+        <link id="hljs-dark" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github-dark.min.css" disabled>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script>hljs.highlightAll();</script> 
+    </head>
+
+    <body>
+        <div class="navbar fixed-top navbar-expand-lg navbar-dark bg-primary">
+            <div class="container">
+                <a class="navbar-brand" href="..">Despesas públicas da AMREC</a>
+                <!-- Expander button -->
+                <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar-collapse" aria-controls="navbar-collapse" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <!-- Expanded navigation -->
+                <div id="navbar-collapse" class="navbar-collapse collapse">
+                        <!-- Main navigation -->
+                        <ul class="nav navbar-nav">
+                            <li class="nav-item">
+                                <a href=".." class="nav-link">Projeto</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../arquitetura/" class="nav-link">Arquitetura</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="./" class="nav-link active" aria-current="page">Coleta da AMREC</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../fontes/" class="nav-link">Fontes e inventário</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../modelo/" class="nav-link">Modelo de dados</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../modelagem/" class="nav-link">Modelo anterior</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../banco/" class="nav-link">Banco de origem</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../azure/" class="nav-link">Pipeline no Azure com Airflow</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../databricks/" class="nav-link">Lakehouse no Databricks (anterior)</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../gold/" class="nav-link">Camada Gold</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../dashboard/" class="nav-link">Dashboard</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../minio/" class="nav-link">MVP local (MinIO e Airflow)</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../validacao/" class="nav-link">Validação</a>
+                            </li>
+                        </ul>
+
+                    <ul class="nav navbar-nav ms-md-auto">
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" data-bs-toggle="modal" data-bs-target="#mkdocs_search_modal">
+                                <i class="fa fa-search"></i> Search
+                            </a>
+                        </li>
+                            <li class="nav-item">
+                                <a rel="prev" href="../arquitetura/" class="nav-link">
+                                    <i class="fa fa-arrow-left"></i> Previous
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a rel="next" href="../fontes/" class="nav-link">
+                                    Next <i class="fa fa-arrow-right"></i>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="https://github.com/02kamk/Trabalho_Final_Engenharia_de_Dados/edit/master/docs/coleta-amrec.md" class="nav-link"><i class="fa-brands fa-github"></i> Edit on GitHub</a>
+                            </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="row">
+                    <div class="col-md-3"><div class="navbar-expand-md bs-sidebar hidden-print affix" role="complementary">
+    <div class="navbar-header">
+        <button type="button" class="navbar-toggler collapsed" data-bs-toggle="collapse" data-bs-target="#toc-collapse" title="Table of Contents">
+            <span class="fa fa-angle-down"></span>
+        </button>
+    </div>
+
+    
+    <div id="toc-collapse" class="navbar-collapse collapse card bg-body-tertiary">
+        <ul class="nav flex-column">
+            
+            <li class="nav-item" data-bs-level="1"><a href="#coleta-da-amrec-20232026" class="nav-link">Coleta da AMREC (2023–2026)</a>
+              <ul class="nav flex-column">
+            <li class="nav-item" data-bs-level="2"><a href="#por-que-a-base-mudou" class="nav-link">Por que a base mudou</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#fontes-avaliadas-e-descartadas" class="nav-link">Fontes avaliadas e descartadas</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#escopo-final" class="nav-link">Escopo final</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#portais-betha-10-municipios" class="nav-link">Portais Betha (10 municípios)</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#portais-atendenet-treviso-e-morro-da-fumaca" class="nav-link">Portais Atende.net (Treviso e Morro da Fumaça)</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#contagem-previa-do-modelo" class="nav-link">Contagem prévia do modelo</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#decisoes-de-modelagem-tomadas-a-partir-dos-dados" class="nav-link">Decisões de modelagem tomadas a partir dos dados</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#pendencias" class="nav-link">Pendências</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+              </ul>
+            </li>
+        </ul>
+    </div>
+</div></div>
+                    <div class="col-md-9" role="main">
+
+<h1 id="coleta-da-amrec-20232026">Coleta da AMREC (2023–2026)<a class="headerlink" href="#coleta-da-amrec-20232026" title="Permanent link">&para;</a></h1>
+<p>Registro de trabalho da nova coleta, feita entre 16 e 17/11/2026. Serve de base para a documentação final: guarda o que foi decidido, o que foi descartado e por quê, e os defeitos encontrados nos arquivos de origem. As contagens finais por tabela entram depois do tratamento (#37) e da validação (#38).</p>
+<h2 id="por-que-a-base-mudou">Por que a base mudou<a class="headerlink" href="#por-que-a-base-mudou" title="Permanent link">&para;</a></h2>
+<p>A base anterior cobria só Criciúma, com 15 tabelas. Ela não atendia os requisitos do trabalho:</p>
+<ul>
+<li>pelo menos 10 tabelas;</li>
+<li>pelo menos 80% de <strong>todas</strong> as tabelas com 10.000 linhas ou mais;</li>
+<li>modelo em 3FN;</li>
+<li>período obrigatório de 2023 a 2026, sem reduzir.</li>
+</ul>
+<p>Com uma cidade só, as tabelas de cadastro (credor, dotação, elemento etc.) ficam pequenas. Não há como chegar a 80% sem quebrar a 3FN ou inflar tabelas artificialmente.</p>
+<h2 id="fontes-avaliadas-e-descartadas">Fontes avaliadas e descartadas<a class="headerlink" href="#fontes-avaliadas-e-descartadas" title="Permanent link">&para;</a></h2>
+<p>Antes de fechar a AMREC, outras fontes de despesa pública foram avaliadas:</p>
+<table>
+<thead>
+<tr>
+<th>Fonte</th>
+<th>O que foi visto</th>
+<th>Por que ficou de fora</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dados abertos do Estado de SC (dados.sc.gov.br)</td>
+<td>Empenhos atualizados de 2021 a 2026</td>
+<td>Liquidações, pagamentos e diárias param em 2022; não cobre o período</td>
+</tr>
+<tr>
+<td>Portal da Transparência federal (download diário de despesas)</td>
+<td>~8 MB por dia compactado; ~8 GB compactados e ~65 GB descompactados para 2023–2026. A tabela de UGs do Tesouro permite filtrar por UF</td>
+<td>Mesmo filtrando, a Região Sul fica em 2–3 GB no banco e só SC em 0,5–1 GB, além de ser preciso baixar o país inteiro para filtrar</td>
+</tr>
+<tr>
+<td>Arquivos em lote da Câmara dos Deputados</td>
+<td>Cota parlamentar e afins</td>
+<td>Chega a ~75–80% das tabelas acima de 10 mil linhas e fica perto de 500 MB</td>
+</tr>
+<tr>
+<td>AMREC com 10 cidades (só as que usam Betha)</td>
+<td>Coleta 100% automatizada</td>
+<td>Rejeitada: deixaria Treviso e Morro da Fumaça de fora e não seria a AMREC completa</td>
+</tr>
+</tbody>
+</table>
+<h2 id="escopo-final">Escopo final<a class="headerlink" href="#escopo-final" title="Permanent link">&para;</a></h2>
+<p>Os 12 municípios da AMREC, de 2023 a 2026 (2026 parcial).</p>
+<table>
+<thead>
+<tr>
+<th>Município</th>
+<th>IBGE</th>
+<th>Fonte</th>
+<th>Coleta</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Balneário Rincão</td>
+<td>4220000</td>
+<td>Betha</td>
+<td>Automatizada</td>
+</tr>
+<tr>
+<td>Cocal do Sul</td>
+<td>4204251</td>
+<td>Betha</td>
+<td>Automatizada</td>
+</tr>
+<tr>
+<td>Criciúma</td>
+<td>4204608</td>
+<td>Betha</td>
+<td>Automatizada (coleta anterior)</td>
+</tr>
+<tr>
+<td>Forquilhinha</td>
+<td>4205456</td>
+<td>Betha</td>
+<td>Automatizada</td>
+</tr>
+<tr>
+<td>Içara</td>
+<td>4207007</td>
+<td>Betha</td>
+<td>Automatizada</td>
+</tr>
+<tr>
+<td>Lauro Müller</td>
+<td>4209607</td>
+<td>Betha</td>
+<td>Automatizada</td>
+</tr>
+<tr>
+<td>Morro da Fumaça</td>
+<td>4211207</td>
+<td>Atende.net (IPM)</td>
+<td>Exportação manual</td>
+</tr>
+<tr>
+<td>Nova Veneza</td>
+<td>4211603</td>
+<td>Betha</td>
+<td>Automatizada</td>
+</tr>
+<tr>
+<td>Orleans</td>
+<td>4211702</td>
+<td>Betha</td>
+<td>Automatizada</td>
+</tr>
+<tr>
+<td>Siderópolis</td>
+<td>4217600</td>
+<td>Betha</td>
+<td>Automatizada</td>
+</tr>
+<tr>
+<td>Treviso</td>
+<td>4218350</td>
+<td>Atende.net (IPM)</td>
+<td>Exportação manual</td>
+</tr>
+<tr>
+<td>Urussanga</td>
+<td>4219002</td>
+<td>Betha</td>
+<td>Automatizada</td>
+</tr>
+</tbody>
+</table>
+<p>O modelo de tabelas está descrito na issue #36.</p>
+<h2 id="portais-betha-10-municipios">Portais Betha (10 municípios)<a class="headerlink" href="#portais-betha-10-municipios" title="Permanent link">&para;</a></h2>
+<h3 id="como-a-api-funciona">Como a API funciona<a class="headerlink" href="#como-a-api-funciona" title="Permanent link">&para;</a></h3>
+<ul>
+<li>O token é anônimo (OAuth público do portal), sem login.</li>
+<li>Cada requisição leva o cabeçalho <code>App-Context</code>, um JSON em base64 com o <code>hash</code> do portal.</li>
+<li>A lista de portais de SC sai da API de portais do Betha: 450 portais, de 165 municípios. Um município pode ter vários portais (prefeitura, câmara, autarquias). Para cada cidade foi usado o portal da prefeitura.</li>
+<li>Cada portal tem IDs próprios para as consultas. Os IDs mudam de uma cidade para outra, então o coletor localiza cada consulta pelo <strong>título</strong> no menu (<code>/api/menu</code>).</li>
+<li>Para cada consulta, o coletor:</li>
+<li>descobre o nome do filtro de ano (<code>ano</code> ou <code>anoExercicio</code>, conforme a consulta);</li>
+<li>lista os IDs de cada ano (<code>/api/busca-textual/{consulta}</code>);</li>
+<li>baixa o detalhe de cada registro (<code>/api/busca/{consulta}/detalhes/{id}</code>).</li>
+</ul>
+<h3 id="consultas-coletadas">Consultas coletadas<a class="headerlink" href="#consultas-coletadas" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Título no portal</th>
+<th>Arquivo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Execução detalhada de despesas</td>
+<td><code>execucao_detalhada.jsonl</code></td>
+</tr>
+<tr>
+<td>Diárias</td>
+<td><code>diarias.jsonl</code></td>
+</tr>
+<tr>
+<td>Receitas e despesas extraorçamentárias</td>
+<td><code>extraorcamentarias.jsonl</code></td>
+</tr>
+<tr>
+<td>Despesas orçamentárias</td>
+<td><code>despesas_orcamentarias.jsonl</code></td>
+</tr>
+</tbody>
+</table>
+<p>Nem todo portal publica todas as consultas. Quando a consulta não existe, o manifesto registra <code>AUSENTE</code>.</p>
+<h3 id="organizacao-dos-arquivos">Organização dos arquivos<a class="headerlink" href="#organizacao-dos-arquivos" title="Permanent link">&para;</a></h3>
+<pre><code>dados/brutos/amrec/&lt;ibge&gt;_&lt;nome&gt;/
+  &lt;consulta&gt;.jsonl          um registro por linha, com _id, _ano, _ibge e _consulta
+  &lt;consulta&gt;_falhas.log     IDs que falharam e o motivo
+  manifesto.json            total do portal por ano x total baixado, status OK/INCOMPLETO
+</code></pre>
+<p><code>dados/</code> está no <code>.gitignore</code>: os brutos têm CPF e CNPJ de credores e não vão para o repositório.</p>
+<h3 id="como-executar">Como executar<a class="headerlink" href="#como-executar" title="Permanent link">&para;</a></h3>
+<p>A coleta está no notebook <code>notebooks/coleta.ipynb</code>. A primeira célula define o que coletar:</p>
+<ul>
+<li><code>COLETAR</code>: lista de códigos IBGE (o padrão são os 10 municípios do Betha);</li>
+<li><code>ANOS</code>: os exercícios (2023 a 2026);</li>
+<li><code>PASSADAS</code>: quantas rodadas fazer para refazer o que falhou;</li>
+<li><code>TELA_LIGADA</code>: se a tela também deve ficar acesa.</li>
+</ul>
+<p>Como funciona:</p>
+<ul>
+<li>Os municípios são coletados ao mesmo tempo, com 2 conexões cada.</li>
+<li>Por padrão são feitas 2 passadas: a segunda refaz só os municípios com alguma consulta incompleta.</li>
+<li>Enquanto a célula de execução roda, o Windows não suspende.</li>
+<li>Ao reabrir um arquivo, o coletor descarta a última linha se ela ficou incompleta por uma queda no meio da gravação, e também remove registros repetidos.</li>
+<li>O progresso detalhado vai para <code>dados/brutos/amrec/coleta.log</code>. No notebook aparecem só o resultado de cada consulta, a tabela de conferência lida dos manifestos e a verificação dos arquivos do Atende.net.</li>
+<li>A célula de conferência falha se alguma consulta continuar incompleta.</li>
+</ul>
+<p>O coletor foi testado numa cópia dos dados de Nova Veneza com uma linha cortada e uma linha repetida. Ele baixou só os 30 registros que faltavam, limpou as duas linhas e marcou as 4 consultas como <code>OK</code>.</p>
+<div class="admonition warning">
+<p class="admonition-title">Executar pelo terminal no Windows</p>
+<p>O <code>jupyter execute</code> lê o notebook na codificação padrão do Windows e corrompe os acentos ao salvar (<code>já</code> vira <code>jÃ¡</code>). Pelo terminal, ative o modo UTF-8 antes: <code>$env:PYTHONUTF8 = "1"</code> no PowerShell. No VS Code e no Jupyter pelo navegador isso não acontece.</p>
+</div>
+<h3 id="problemas-durante-o-download">Problemas durante o download<a class="headerlink" href="#problemas-durante-o-download" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Velocidade limitada pelo servidor.</strong> O Betha entrega de 4 a 23 registros por segundo no total, oscilando bastante. Mais conexões em paralelo não aumentam esse teto. Por isso o coletor usa 2 conexões por cidade, com pausa de 0,3 s, e as 9 cidades rodam ao mesmo tempo.</li>
+<li><strong>Quedas de rede.</strong> Houve erros de DNS e conexão (<code>getaddrinfo failed</code>, entre outros) e, na madrugada de 16 para 17/11, o download ficou quase parado das ~01h10 às ~09h. A causa provável é a suspensão do computador ou a queda da internet. Cada execução detalhada perdeu de 100 a 115 registros, menos de 0,3%.</li>
+<li><strong>Como as falhas foram tratadas:</strong></li>
+<li>o coletor é retomável: pula os IDs que já estão no arquivo;</li>
+<li>uma segunda passada roda automaticamente ao fim da primeira e busca só o que falhou;</li>
+<li>durante a coleta, um processo pede ao Windows para não suspender (<code>SetThreadExecutionState</code>), sem alterar a configuração de energia. Ele se encerra sozinho ao fim da segunda passada.</li>
+<li><strong>Conferência:</strong> o <code>manifesto.json</code> de cada cidade compara o total informado pelo portal com o total baixado. Uma cidade só conta como concluída com status <code>OK</code> em todas as consultas.</li>
+</ul>
+<h3 id="resultado">Resultado<a class="headerlink" href="#resultado" title="Permanent link">&para;</a></h3>
+<p>Coleta concluída em 17/11/2026. Na conferência final do notebook, o total baixado é igual ao total do portal em todas as consultas.</p>
+<table>
+<thead>
+<tr>
+<th>Município</th>
+<th style="text-align: right;">Execução detalhada</th>
+<th style="text-align: right;">Diárias</th>
+<th style="text-align: right;">Extraorçamentárias</th>
+<th style="text-align: right;">Despesas orçamentárias</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Balneário Rincão</td>
+<td style="text-align: right;">29.707</td>
+<td style="text-align: right;">2.808</td>
+<td style="text-align: right;">ausente</td>
+<td style="text-align: right;">621</td>
+</tr>
+<tr>
+<td>Cocal do Sul</td>
+<td style="text-align: right;">46.340</td>
+<td style="text-align: right;">1.181</td>
+<td style="text-align: right;">1.159</td>
+<td style="text-align: right;">754</td>
+</tr>
+<tr>
+<td>Criciúma</td>
+<td style="text-align: right;">62.739</td>
+<td style="text-align: right;">11.447</td>
+<td style="text-align: right;">1.574</td>
+<td style="text-align: right;">1.518</td>
+</tr>
+<tr>
+<td>Forquilhinha</td>
+<td style="text-align: right;">43.076</td>
+<td style="text-align: right;">909</td>
+<td style="text-align: right;">2.119</td>
+<td style="text-align: right;">873</td>
+</tr>
+<tr>
+<td>Içara</td>
+<td style="text-align: right;">59.672</td>
+<td style="text-align: right;">3.575</td>
+<td style="text-align: right;">2.616</td>
+<td style="text-align: right;">1.389</td>
+</tr>
+<tr>
+<td>Lauro Müller</td>
+<td style="text-align: right;">31.396</td>
+<td style="text-align: right;">1.207</td>
+<td style="text-align: right;">ausente</td>
+<td style="text-align: right;">629</td>
+</tr>
+<tr>
+<td>Nova Veneza</td>
+<td style="text-align: right;">14.903</td>
+<td style="text-align: right;">56</td>
+<td style="text-align: right;">701</td>
+<td style="text-align: right;">515</td>
+</tr>
+<tr>
+<td>Orleans</td>
+<td style="text-align: right;">39.027</td>
+<td style="text-align: right;">320</td>
+<td style="text-align: right;">1.029</td>
+<td style="text-align: right;">601</td>
+</tr>
+<tr>
+<td>Siderópolis</td>
+<td style="text-align: right;">25.999</td>
+<td style="text-align: right;">181</td>
+<td style="text-align: right;">893</td>
+<td style="text-align: right;">643</td>
+</tr>
+<tr>
+<td>Urussanga</td>
+<td style="text-align: right;">36.753</td>
+<td style="text-align: right;">ausente</td>
+<td style="text-align: right;">ausente</td>
+<td style="text-align: right;">1.065</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td style="text-align: right;"><strong>389.612</strong></td>
+<td style="text-align: right;"><strong>21.684</strong></td>
+<td style="text-align: right;"><strong>10.091</strong></td>
+<td style="text-align: right;"><strong>8.608</strong></td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>"Ausente" significa que o portal do município não publica essa consulta.</li>
+<li>A primeira passada terminou com cerca de 900 registros faltando, perdidos nas quedas de rede. A segunda passada recuperou todos.</li>
+<li>Criciúma veio da coleta anterior (de 13/11, em <code>dados/brutos/detalhe/</code>), convertida para o mesmo formato. O notebook baixou só o que entrou no portal depois: 175 registros de execução e 32 diárias.</li>
+<li>Alguns registros baixados depois saíram do portal: 3 em Forquilhinha e 1 nas diárias de Criciúma. Eles continuam no arquivo, mas não entram na contagem do manifesto. A coleta grava a lista de IDs publicados em <code>&lt;consulta&gt;_ids.json</code>, e o tratamento usa só esses.</li>
+<li>O código IBGE (<code>_ibge</code>) é gravado como texto. Os arquivos baixados pelo coletor antigo, que o gravava como número, foram convertidos.</li>
+</ul>
+<h2 id="portais-atendenet-treviso-e-morro-da-fumaca">Portais Atende.net (Treviso e Morro da Fumaça)<a class="headerlink" href="#portais-atendenet-treviso-e-morro-da-fumaca" title="Permanent link">&para;</a></h2>
+<h3 id="por-que-a-coleta-foi-manual">Por que a coleta foi manual<a class="headerlink" href="#por-que-a-coleta-foi-manual" title="Permanent link">&para;</a></h3>
+<p>O Atende.net (IPM) usa a verificação anti-robô Cloudflare Turnstile nas consultas da transparência. Contornar essa verificação não é aceitável, então os dados vieram da exportação manual em CSV, feita pelo próprio portal.</p>
+<ul>
+<li>Treviso: https://treviso.atende.net/transparencia/grupo/despesas</li>
+<li>Morro da Fumaça: https://morrodafumaca.atende.net/transparencia/grupo/despesas</li>
+</ul>
+<h3 id="o-que-foi-exportado">O que foi exportado<a class="headerlink" href="#o-que-foi-exportado" title="Permanent link">&para;</a></h3>
+<p>As mesmas 5 consultas nos dois municípios, um arquivo por ano, de 2023 a 2026 (20 arquivos por município):</p>
+<table>
+<thead>
+<tr>
+<th>Consulta</th>
+<th>Arquivo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Empenhos emitidos</td>
+<td><code>empenho_emitido_&lt;ano&gt;.csv</code></td>
+</tr>
+<tr>
+<td>Liquidações</td>
+<td><code>liquidacao_&lt;ano&gt;.csv</code></td>
+</tr>
+<tr>
+<td>Pagamentos</td>
+<td><code>pagamentos_&lt;ano&gt;.csv</code></td>
+</tr>
+<tr>
+<td>Diárias</td>
+<td><code>diarias_&lt;ano&gt;.csv</code></td>
+</tr>
+<tr>
+<td>Orçamento da despesa</td>
+<td><code>orcamento_despesa_&lt;ano&gt;.csv</code></td>
+</tr>
+</tbody>
+</table>
+<p>A consulta "Ordens de Compra" aparece no menu, mas a página está vazia (não publicada) e foi ignorada.</p>
+<p>Em Treviso, o portal baixou tudo como <code>Relatorio.csv</code>, <code>Relatorio (1).csv</code> etc. Os arquivos foram identificados pelo cabeçalho e pelo ano dos empenhos, e renomeados. Em Morro da Fumaça, eles já foram renomeados no download.</p>
+<h3 id="defeitos-encontrados-nos-csvs">Defeitos encontrados nos CSVs<a class="headerlink" href="#defeitos-encontrados-nos-csvs" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Codificação e separador:</strong> os arquivos vêm em latin-1 (não UTF-8), separados por <code>;</code>, com todos os campos entre aspas.</li>
+<li><strong>Registros quebrados em várias linhas:</strong> campos de texto livre (histórico, objeto, objetivo da viagem) têm quebras de linha e aspas sem escape no meio do texto. Por isso, nem um leitor de CSV que respeita aspas consegue ler o arquivo direito.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Morro da Fumaça</th>
+<th style="text-align: right;">Linhas físicas</th>
+<th style="text-align: right;">Registros reais</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Empenhos</td>
+<td style="text-align: right;">43.590</td>
+<td style="text-align: right;">43.004</td>
+</tr>
+<tr>
+<td>Pagamentos</td>
+<td style="text-align: right;">89.601</td>
+<td style="text-align: right;">83.841</td>
+</tr>
+<tr>
+<td>Diárias</td>
+<td style="text-align: right;">4.641</td>
+<td style="text-align: right;">4.635</td>
+</tr>
+</tbody>
+</table>
+<p>Em Treviso o mesmo problema aparece, principalmente nos pagamentos (1.774 linhas quebradas) e em 8 empenhos.</p>
+<p><strong>Correção:</strong> todo registro começa pelo nome da entidade entre aspas, seguido de <code>";"</code>. O arquivo é dividido nesses pontos, e cada registro é separado pelos delimitadores <code>";"</code>. Testado nos 32 arquivos de movimento dos dois municípios: 100% dos registros ficaram com o número certo de colunas. A correção será aplicada no notebook de tratamento (#37).</p>
+<ul>
+<li><strong>Orçamento sem ano:</strong> o arquivo de orçamento da despesa não tem coluna de ano. O ano vem do nome do arquivo, ou seja, da ordem em que o arquivo foi baixado.</li>
+<li>Em Morro da Fumaça, o total orçado cresce a cada ano (R$ 65,6 mi → 68,3 → 77,9 → 89,0), coerente com os nomes.</li>
+<li>Em Treviso, o total orçado é de R$ 54,7 mi → 66,5 → 65,5 → 76,9. A parte empenhada fica em 70%, 71% e 72% de 2023 a 2025, e em 55% em 2026, que ainda não terminou. Os dados não contradizem a ordem do download, confirmada por quem baixou. Só 2024 e 2025 são próximos demais para serem distinguidos apenas pelos valores.</li>
+<li><strong>Orçamento com valores em colunas diferentes:</strong> o valor de cada linha fica em <code>Desdobramento</code>, <code>Elemento</code> ou <code>Categoria Econômica</code>, conforme o nível da conta. O detalhamento vai só até grupo e modalidade, sem chegar ao elemento.</li>
+<li><strong>Classificação incompleta nos empenhos:</strong> não há função nem unidade. O elemento vem só pela descrição (por exemplo, "Material de Consumo"), sem código, e será mapeado para o código nacional no tratamento.</li>
+<li><strong>Sem itens, notas fiscais nem anulações detalhadas.</strong> Por isso, os dois municípios não entram nas tabelas <code>item_empenho</code>, <code>documento_fiscal</code>, <code>empenho_documento_fiscal</code> e <code>anulacao_empenho</code>.</li>
+<li><strong>Ligações entre as consultas:</strong> liquidações e pagamentos se ligam ao empenho por (entidade, número/ano do empenho), com os espaços removidos do número. Em Treviso, 99,9% dos registros se ligam. Os pagamentos com tipo "Retenção" (5.901 em Treviso) são retenções, não pagamentos ao credor.</li>
+<li><strong>Número do empenho em três formatos:</strong> <code>1 / 2025</code> (empenhos), <code>129/2025</code> (liquidações e pagamentos de Treviso) e <code>824-0/2025</code> (liquidações e pagamentos de Morro da Fumaça; o sufixo é sempre <code>-0</code>). Depois de separar número e ano, a chave (município, entidade, número, ano) não se repete.</li>
+<li><strong>Restos a pagar:</strong> algumas liquidações e pagamentos apontam para empenhos de 2020 a 2022, emitidos antes do período coletado. Todos os registros sem empenho correspondente são desse tipo: 170 liquidações e 330 pagamentos, somando os dois municípios. Como o empenho de origem não está na base, eles ficam fora do modelo.</li>
+</ul>
+<h3 id="volume">Volume<a class="headerlink" href="#volume" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Consulta</th>
+<th style="text-align: right;">Treviso</th>
+<th style="text-align: right;">Morro da Fumaça</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Empenhos</td>
+<td style="text-align: right;">27.612</td>
+<td style="text-align: right;">43.004</td>
+</tr>
+<tr>
+<td>Liquidações</td>
+<td style="text-align: right;">28.400</td>
+<td style="text-align: right;">66.181</td>
+</tr>
+<tr>
+<td>Pagamentos</td>
+<td style="text-align: right;">34.636</td>
+<td style="text-align: right;">83.841</td>
+</tr>
+<tr>
+<td>Diárias</td>
+<td style="text-align: right;">489</td>
+<td style="text-align: right;">4.635</td>
+</tr>
+</tbody>
+</table>
+<h2 id="contagem-previa-do-modelo">Contagem prévia do modelo<a class="headerlink" href="#contagem-previa-do-modelo" title="Permanent link">&para;</a></h2>
+<p>Contagem feita direto nos arquivos brutos, antes do tratamento, para confirmar o critério dos 80% antes de escrever o notebook. Os números finais saem do tratamento (#37) e da validação (#38).</p>
+<table>
+<thead>
+<tr>
+<th>Tabela</th>
+<th style="text-align: right;">Linhas (prévia)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pagamento</code></td>
+<td style="text-align: right;">~576 mil</td>
+</tr>
+<tr>
+<td><code>liquidacao</code></td>
+<td style="text-align: right;">~546 mil</td>
+</tr>
+<tr>
+<td><code>empenho</code></td>
+<td style="text-align: right;">~460 mil</td>
+</tr>
+<tr>
+<td><code>empenho_documento_fiscal</code></td>
+<td style="text-align: right;">~441 mil</td>
+</tr>
+<tr>
+<td><code>item_empenho</code></td>
+<td style="text-align: right;">~422 mil</td>
+</tr>
+<tr>
+<td><code>documento_fiscal</code></td>
+<td style="text-align: right;">~365 mil</td>
+</tr>
+<tr>
+<td><code>retencao</code></td>
+<td style="text-align: right;">~275 mil</td>
+</tr>
+<tr>
+<td><code>pagamento_extraorcamentario</code></td>
+<td style="text-align: right;">~153 mil</td>
+</tr>
+<tr>
+<td><code>material</code></td>
+<td style="text-align: right;">~84 mil</td>
+</tr>
+<tr>
+<td><code>anulacao_empenho</code></td>
+<td style="text-align: right;">~47 mil</td>
+</tr>
+<tr>
+<td><code>diaria</code></td>
+<td style="text-align: right;">~27 mil</td>
+</tr>
+<tr>
+<td><code>credor</code></td>
+<td style="text-align: right;">~23 mil</td>
+</tr>
+<tr>
+<td><code>elemento_despesa</code></td>
+<td style="text-align: right;">~670</td>
+</tr>
+<tr>
+<td><code>funcao</code></td>
+<td style="text-align: right;">~36</td>
+</tr>
+<tr>
+<td><code>municipio</code></td>
+<td style="text-align: right;">12</td>
+</tr>
+</tbody>
+</table>
+<p>12 de 15 tabelas (80%) ficam acima de 10 mil linhas, com folga: a menor delas, <code>credor</code>, tem mais que o dobro do mínimo. As três abaixo são tabelas de domínio.</p>
+<h2 id="decisoes-de-modelagem-tomadas-a-partir-dos-dados">Decisões de modelagem tomadas a partir dos dados<a class="headerlink" href="#decisoes-de-modelagem-tomadas-a-partir-dos-dados" title="Permanent link">&para;</a></h2>
+<p>Detalhadas na issue #36. Em resumo:</p>
+<ul>
+<li><strong>Diárias:</strong> a consulta "Diárias e Viagens – Cargo" repete a de diárias (11.277 de 11.416 registros em Criciúma). Só a de diárias é usada.</li>
+<li><strong>Retenções:</strong> os movimentos extraorçamentários são as retenções vistas pelo lado contábil (62.510 de 62.513 apontam para uma liquidação). Por isso entram na tabela <code>retencao</code> e não viram uma tabela própria.</li>
+<li><strong>Pessoal:</strong> a consulta de despesas com pessoal repete a execução detalhada (9.713 de 9.715 empenhos) e não vira tabela.</li>
+<li><strong>Dotação:</strong> fica fora do modelo. As 10 cidades do Betha somam só 8.608 dotações, e o Atende.net não publica dotação.</li>
+<li><strong>Unidade, subfunção, programa, ação e fonte:</strong> ficam fora do modelo. Cada prefeitura nomeia suas unidades de um jeito, então elas não são comparáveis entre municípios. Função e elemento seguem o padrão nacional e ficam.</li>
+<li><strong>Tipos com poucos valores</strong> (tipo de empenho, de anulação, de pagamento) viram restrição <code>CHECK</code>, sem tabela.</li>
+<li><strong>Chave do empenho:</strong> é o ID do registro no portal, não o número do empenho. O número se repete 15.880 vezes em empenhos diferentes do mesmo município, entidade e ano; em Urussanga, a numeração recomeça por categoria. Nenhum empenho aparece de novo em outro exercício.</li>
+<li><strong>Retenções de Içara e Urussanga:</strong> esses dois portais publicam a retenção na liquidação e de novo no pagamento. Quando o empenho tem retenções nos dois lugares, as listas são idênticas em 99% dos casos. A tabela usa as retenções da liquidação e acrescenta só as do pagamento que não têm correspondente nela.</li>
+<li><strong>Credor:</strong> o Betha publica CPF e CNPJ mascarados, com máscaras diferentes por município, e o mesmo documento mascarado aparece com nomes diferentes 1.485 vezes. O credor é identificado pelo par (documento como publicado, nome normalizado). Uma mesma empresa publicada com máscaras diferentes em dois municípios fica como dois credores, porque não há como unificar com segurança.</li>
+<li><strong>Material:</strong> catálogo único da AMREC, por (descrição, unidade de medida) normalizadas. Feito por município, teria quase o mesmo tamanho (86 mil contra 84 mil), então a separação não traria ganho.</li>
+</ul>
+<h2 id="pendencias">Pendências<a class="headerlink" href="#pendencias" title="Permanent link">&para;</a></h2>
+<ul>
+<li>[x] Fim da primeira e da segunda passada do Betha; conferir todos os <code>manifesto.json</code></li>
+<li>[x] Preencher a contagem final por município e por consulta</li>
+<li>[x] Levar a coleta para o repositório (<code>notebooks/coleta.ipynb</code>)</li>
+<li>[x] Executar o notebook de coleta depois do download, para registrar a conferência final nas saídas</li>
+<li>[x] Renomear as pastas baixadas para <code>&lt;ibge&gt;_&lt;município&gt;</code> e trazer Criciúma para o mesmo formato</li>
+<li>[x] Tratamento no notebook (#37), validação (#38), DDL (#39) e carga no Neon (#40)</li>
+</ul></div>
+            </div>
+        </div>
+
+        <footer class="col-md-12">
+            <hr>
+            <p>Documentation built with <a href="https://www.mkdocs.org/">MkDocs</a>.</p>
+        </footer>
+        <script src="../js/bootstrap.bundle.min.js"></script>
+        <script>
+            var base_url = "..",
+                shortcuts = {"help": 191, "next": 78, "previous": 80, "search": 83};
+        </script>
+        <script src="../js/base.js"></script>
+        <script src="../search/main.js"></script>
+
+        <div class="modal" id="mkdocs_search_modal" tabindex="-1" role="dialog" aria-labelledby="searchModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="searchModalLabel">Search</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>From here you can search these documents. Enter your search terms below.</p>
+                <form>
+                    <div class="form-group">
+                        <input type="search" class="form-control" placeholder="Search..." id="mkdocs-search-query" title="Type search term here">
+                    </div>
+                </form>
+                <div id="mkdocs-search-results" data-no-results-text="No results found"></div>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div><div class="modal" id="mkdocs_keyboard_modal" tabindex="-1" role="dialog" aria-labelledby="keyboardModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="keyboardModalLabel">Keyboard Shortcuts</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th style="width: 20%;">Keys</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="help shortcut"><kbd>?</kbd></td>
+                    <td>Open this help</td>
+                  </tr>
+                  <tr>
+                    <td class="next shortcut"><kbd>n</kbd></td>
+                    <td>Next page</td>
+                  </tr>
+                  <tr>
+                    <td class="prev shortcut"><kbd>p</kbd></td>
+                    <td>Previous page</td>
+                  </tr>
+                  <tr>
+                    <td class="search shortcut"><kbd>s</kbd></td>
+                    <td>Search</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div>
+
+    </body>
+</html>

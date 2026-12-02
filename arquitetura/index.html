@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        
+        
+        <link rel="canonical" href="https://02kamk.github.io/Trabalho_Final_Engenharia_de_Dados/arquitetura/">
+        <link rel="shortcut icon" href="../img/favicon.ico">
+        <title>Arquitetura - Despesas públicas da AMREC</title>
+        <link href="../css/bootstrap.min.css" rel="stylesheet">
+        <link href="../css/fontawesome.min.css" rel="stylesheet">
+        <link href="../css/brands.min.css" rel="stylesheet">
+        <link href="../css/solid.min.css" rel="stylesheet">
+        <link href="../css/v4-font-face.min.css" rel="stylesheet">
+        <link href="../css/base.css" rel="stylesheet">
+        <link id="hljs-light" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" >
+        <link id="hljs-dark" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github-dark.min.css" disabled>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script>hljs.highlightAll();</script> 
+    </head>
+
+    <body>
+        <div class="navbar fixed-top navbar-expand-lg navbar-dark bg-primary">
+            <div class="container">
+                <a class="navbar-brand" href="..">Despesas públicas da AMREC</a>
+                <!-- Expander button -->
+                <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar-collapse" aria-controls="navbar-collapse" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <!-- Expanded navigation -->
+                <div id="navbar-collapse" class="navbar-collapse collapse">
+                        <!-- Main navigation -->
+                        <ul class="nav navbar-nav">
+                            <li class="nav-item">
+                                <a href=".." class="nav-link">Projeto</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="./" class="nav-link active" aria-current="page">Arquitetura</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../coleta-amrec/" class="nav-link">Coleta da AMREC</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../fontes/" class="nav-link">Fontes e inventário</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../modelo/" class="nav-link">Modelo de dados</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../modelagem/" class="nav-link">Modelo anterior</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../banco/" class="nav-link">Banco de origem</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../azure/" class="nav-link">Pipeline no Azure com Airflow</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../databricks/" class="nav-link">Lakehouse no Databricks (anterior)</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../gold/" class="nav-link">Camada Gold</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../dashboard/" class="nav-link">Dashboard</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../minio/" class="nav-link">MVP local (MinIO e Airflow)</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../validacao/" class="nav-link">Validação</a>
+                            </li>
+                        </ul>
+
+                    <ul class="nav navbar-nav ms-md-auto">
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" data-bs-toggle="modal" data-bs-target="#mkdocs_search_modal">
+                                <i class="fa fa-search"></i> Search
+                            </a>
+                        </li>
+                            <li class="nav-item">
+                                <a rel="prev" href=".." class="nav-link">
+                                    <i class="fa fa-arrow-left"></i> Previous
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a rel="next" href="../coleta-amrec/" class="nav-link">
+                                    Next <i class="fa fa-arrow-right"></i>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="https://github.com/02kamk/Trabalho_Final_Engenharia_de_Dados/edit/master/docs/arquitetura.md" class="nav-link"><i class="fa-brands fa-github"></i> Edit on GitHub</a>
+                            </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="row">
+                    <div class="col-md-3"><div class="navbar-expand-md bs-sidebar hidden-print affix" role="complementary">
+    <div class="navbar-header">
+        <button type="button" class="navbar-toggler collapsed" data-bs-toggle="collapse" data-bs-target="#toc-collapse" title="Table of Contents">
+            <span class="fa fa-angle-down"></span>
+        </button>
+    </div>
+
+    
+    <div id="toc-collapse" class="navbar-collapse collapse card bg-body-tertiary">
+        <ul class="nav flex-column">
+            
+            <li class="nav-item" data-bs-level="1"><a href="#arquitetura" class="nav-link">Arquitetura</a>
+              <ul class="nav flex-column">
+            <li class="nav-item" data-bs-level="2"><a href="#fluxo" class="nav-link">Fluxo</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#decisoes" class="nav-link">Decisões</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#tecnologias" class="nav-link">Tecnologias</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#seguranca" class="nav-link">Segurança</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+              </ul>
+            </li>
+        </ul>
+    </div>
+</div></div>
+                    <div class="col-md-9" role="main">
+
+<h1 id="arquitetura">Arquitetura<a class="headerlink" href="#arquitetura" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p>Issue <a href="https://github.com/02kamk/Trabalho_Final_Engenharia_de_Dados/issues/25">#25</a>.</p>
+</blockquote>
+<p><a href="../img/arquitetura.jpg"><img alt="Arquitetura do pipeline" src="../img/arquitetura.jpg" /></a></p>
+<p><em>Clique na imagem para abrir em tamanho original.</em></p>
+<p>O projeto tem duas partes. A primeira roda uma vez: os notebooks coletam as despesas nos portais de transparência,
+tratam os dados e geram os CSVs que são carregados no banco de origem, no Neon. A segunda é o pipeline, que roda todo
+dia: o Airflow aciona os scripts do Spark, que levam do Neon para o data lake no Azure só o que mudou, camada por
+camada, até a Gold que o Power BI lê.</p>
+<h2 id="fluxo">Fluxo<a class="headerlink" href="#fluxo" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Etapa</th>
+<th>Onde roda</th>
+<th>Entrada</th>
+<th>Saída</th>
+<th>Código</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Coleta</td>
+<td>Máquina de quem roda o notebook</td>
+<td>Portais Betha (10 municípios) e Atende.net (2)</td>
+<td>Arquivos brutos em <code>dados/brutos/</code></td>
+<td><code>notebooks/coleta.ipynb</code></td>
+</tr>
+<tr>
+<td>Tratamento</td>
+<td>Máquina de quem roda o notebook</td>
+<td>Arquivos brutos</td>
+<td>15 CSVs em <code>dados/tratados/</code></td>
+<td><code>notebooks/tratamento.ipynb</code></td>
+</tr>
+<tr>
+<td>Carga</td>
+<td>Neon</td>
+<td>CSVs tratados</td>
+<td>Esquema <code>origem</code>, 15 tabelas em 3FN</td>
+<td><code>sql/origem.sql</code>, <code>sql/carga.sql</code></td>
+</tr>
+<tr>
+<td>Landing</td>
+<td>Spark na VM → Azure</td>
+<td>Neon, só linhas com <code>atualizado_em</code> maior que o watermark</td>
+<td>CSV em <code>landing/&lt;tabela&gt;/run_id=&lt;execução&gt;/</code></td>
+<td><code>pipeline/03_landing.py</code></td>
+</tr>
+<tr>
+<td>Bronze</td>
+<td>Spark na VM → Azure</td>
+<td>Execuções novas da Landing</td>
+<td>Delta em <code>bronze/&lt;tabela&gt;</code>, tudo em texto</td>
+<td><code>pipeline/04_bronze.py</code></td>
+</tr>
+<tr>
+<td>Silver</td>
+<td>Spark na VM → Azure</td>
+<td>Execuções novas da Bronze</td>
+<td>Delta tipado, limpo e sem duplicatas em <code>silver/&lt;tabela&gt;</code></td>
+<td><code>pipeline/05_silver.py</code></td>
+</tr>
+<tr>
+<td>Gold</td>
+<td>Spark na VM → Azure</td>
+<td>Silver e <code>referencia/</code></td>
+<td>Dimensões SCD tipo 2, <code>fato_empenho</code>, <code>fato_populacao</code> e tabelas <code>agg_</code> em <code>gold/&lt;tabela&gt;</code></td>
+<td><code>pipeline/06_gold_dimensoes.py</code>, <code>pipeline/07_gold_fatos.py</code></td>
+</tr>
+<tr>
+<td>Testes</td>
+<td>Spark na VM</td>
+<td>Controle, Silver e Gold</td>
+<td>59 testes; a tarefa falha se algum der <code>FALHOU</code></td>
+<td><code>pipeline/08_testes_gold.py</code></td>
+</tr>
+<tr>
+<td>Dashboard</td>
+<td>Power BI Desktop</td>
+<td>Tabelas Delta da Gold no Azure</td>
+<td>Relatório com os 4 indicadores</td>
+<td><code>Power BI/</code></td>
+</tr>
+</tbody>
+</table>
+<p>As etapas da Landing aos testes são as tarefas da DAG <code>amrec_pipeline</code>, nessa ordem. Uma tarefa só começa se a
+anterior terminou com sucesso.</p>
+<h2 id="decisoes">Decisões<a class="headerlink" href="#decisoes" title="Permanent link">&para;</a></h2>
+<p><strong>Banco de origem separado do lake.</strong> O Neon faz o papel do sistema transacional: as 15 tabelas em 3FN, com chaves e
+<code>atualizado_em</code> em todas. O pipeline só lê dele, então o banco pode ser recriado a partir dos CSVs sem mexer no lake.</p>
+<p><strong>Carga incremental em todas as camadas.</strong> Cada camada guarda em <code>controle/</code> o que já processou: a Landing guarda o
+maior <code>atualizado_em</code> de cada tabela, a Bronze e a Silver guardam as execuções da Landing já aplicadas, e a Gold guarda
+o maior <code>_processado_silver_em</code>. Assim, uma execução sem mudança na origem não grava nada, e uma execução que falhou no
+meio pode ser repetida sem duplicar linhas: o controle só é gravado depois da carga, e a Silver e a Gold usam MERGE.</p>
+<p><strong>Delta Lake da Bronze em diante.</strong> O Delta dá MERGE, histórico de versões e leitura consistente mesmo durante uma
+gravação. A Landing fica em CSV porque é a cópia bruta do que veio do Neon.</p>
+<p><strong>Modelo estrela na Gold.</strong> As dimensões de município, função e elemento de despesa guardam histórico (SCD tipo 2), e o
+fato aponta para a versão válida na data de emissão do empenho. As tabelas <code>agg_</code> já trazem os totais por município,
+ano, grupo e área, e o dashboard lê essas tabelas em vez de somar o fato inteiro. Os detalhes estão em
+<a href="../gold/">Camada Gold</a>.</p>
+<p><strong>Airflow e Spark em Docker na VM.</strong> O pipeline começou num MVP local com MinIO (<a href="../minio/">MVP local</a>) e passou pelo
+Databricks Free Edition (<a href="../databricks/">Lakehouse no Databricks</a>). Ele saiu do Databricks e foi para o Azure com
+Airflow, que orquestra as tarefas com agendamento, e Spark com Delta rodando no mesmo contêiner, em modo local. Os
+notebooks do Databricks viraram os scripts de <code>pipeline/</code>, com a mesma lógica; a Gold no Azure deu os mesmos números
+do Databricks (ver <a href="../azure/#validacao">Validação no Azure</a>).</p>
+<p><strong>Power BI lendo direto a Gold.</strong> O conector <code>DeltaLake.Table</code> lê as tabelas Delta do Azure Data Lake Storage sem
+banco intermediário (ver <a href="../dashboard/#conexao-com-a-gold">Dashboard</a>).</p>
+<h2 id="tecnologias">Tecnologias<a class="headerlink" href="#tecnologias" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Tecnologia</th>
+<th>Versão</th>
+<th>Uso</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Python, pandas e Jupyter</td>
+<td>Python 3.10 ou superior</td>
+<td>Coleta e tratamento</td>
+</tr>
+<tr>
+<td>PostgreSQL no Neon</td>
+<td>18</td>
+<td>Banco de origem</td>
+</tr>
+<tr>
+<td>Azure Data Lake Storage Gen2</td>
+<td></td>
+<td>Data lake (conta <code>amreclakekm</code>, container <code>datalake-amrec</code>)</td>
+</tr>
+<tr>
+<td>Apache Airflow</td>
+<td>3.4.0</td>
+<td>Orquestração (DAG <code>amrec_pipeline</code>)</td>
+</tr>
+<tr>
+<td>Apache Spark (PySpark)</td>
+<td>3.5.3</td>
+<td>Processamento das camadas</td>
+</tr>
+<tr>
+<td>Delta Lake (<code>delta-spark</code>)</td>
+<td>3.2.1</td>
+<td>Formato das tabelas da Bronze, Silver e Gold</td>
+</tr>
+<tr>
+<td>Docker e Docker Compose</td>
+<td></td>
+<td>Contêiner do Airflow com Java 17 e Spark (<code>compose.pipeline.yml</code>)</td>
+</tr>
+<tr>
+<td>Power BI Desktop</td>
+<td></td>
+<td>Dashboard (projeto <code>.pbip</code>)</td>
+</tr>
+<tr>
+<td>MkDocs</td>
+<td>1.6</td>
+<td>Esta documentação</td>
+</tr>
+</tbody>
+</table>
+<h2 id="seguranca">Segurança<a class="headerlink" href="#seguranca" title="Permanent link">&para;</a></h2>
+<p>As credenciais ficam fora do Git, nos arquivos <code>.env</code> (chave da conta do Azure) e <code>.env.neon</code> (conexão com o Neon),
+ambos no <code>.gitignore</code>. O container do Azure é privado, e o Power BI acessa o lake com a chave da conta, informada na
+hora de atualizar os dados. Os CPFs publicados inteiros são mascarados no tratamento, antes de chegar ao banco.</p></div>
+            </div>
+        </div>
+
+        <footer class="col-md-12">
+            <hr>
+            <p>Documentation built with <a href="https://www.mkdocs.org/">MkDocs</a>.</p>
+        </footer>
+        <script src="../js/bootstrap.bundle.min.js"></script>
+        <script>
+            var base_url = "..",
+                shortcuts = {"help": 191, "next": 78, "previous": 80, "search": 83};
+        </script>
+        <script src="../js/base.js"></script>
+        <script src="../search/main.js"></script>
+
+        <div class="modal" id="mkdocs_search_modal" tabindex="-1" role="dialog" aria-labelledby="searchModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="searchModalLabel">Search</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>From here you can search these documents. Enter your search terms below.</p>
+                <form>
+                    <div class="form-group">
+                        <input type="search" class="form-control" placeholder="Search..." id="mkdocs-search-query" title="Type search term here">
+                    </div>
+                </form>
+                <div id="mkdocs-search-results" data-no-results-text="No results found"></div>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div><div class="modal" id="mkdocs_keyboard_modal" tabindex="-1" role="dialog" aria-labelledby="keyboardModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="keyboardModalLabel">Keyboard Shortcuts</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th style="width: 20%;">Keys</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="help shortcut"><kbd>?</kbd></td>
+                    <td>Open this help</td>
+                  </tr>
+                  <tr>
+                    <td class="next shortcut"><kbd>n</kbd></td>
+                    <td>Next page</td>
+                  </tr>
+                  <tr>
+                    <td class="prev shortcut"><kbd>p</kbd></td>
+                    <td>Previous page</td>
+                  </tr>
+                  <tr>
+                    <td class="search shortcut"><kbd>s</kbd></td>
+                    <td>Search</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div>
+
+    </body>
+</html>

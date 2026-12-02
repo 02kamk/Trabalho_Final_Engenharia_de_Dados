@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        
+        
+        <link rel="canonical" href="https://02kamk.github.io/Trabalho_Final_Engenharia_de_Dados/banco/">
+        <link rel="shortcut icon" href="../img/favicon.ico">
+        <title>Banco de origem - Despesas públicas da AMREC</title>
+        <link href="../css/bootstrap.min.css" rel="stylesheet">
+        <link href="../css/fontawesome.min.css" rel="stylesheet">
+        <link href="../css/brands.min.css" rel="stylesheet">
+        <link href="../css/solid.min.css" rel="stylesheet">
+        <link href="../css/v4-font-face.min.css" rel="stylesheet">
+        <link href="../css/base.css" rel="stylesheet">
+        <link id="hljs-light" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" >
+        <link id="hljs-dark" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github-dark.min.css" disabled>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script>hljs.highlightAll();</script> 
+    </head>
+
+    <body>
+        <div class="navbar fixed-top navbar-expand-lg navbar-dark bg-primary">
+            <div class="container">
+                <a class="navbar-brand" href="..">Despesas públicas da AMREC</a>
+                <!-- Expander button -->
+                <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar-collapse" aria-controls="navbar-collapse" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <!-- Expanded navigation -->
+                <div id="navbar-collapse" class="navbar-collapse collapse">
+                        <!-- Main navigation -->
+                        <ul class="nav navbar-nav">
+                            <li class="nav-item">
+                                <a href=".." class="nav-link">Projeto</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../arquitetura/" class="nav-link">Arquitetura</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../coleta-amrec/" class="nav-link">Coleta da AMREC</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../fontes/" class="nav-link">Fontes e inventário</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../modelo/" class="nav-link">Modelo de dados</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../modelagem/" class="nav-link">Modelo anterior</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="./" class="nav-link active" aria-current="page">Banco de origem</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../azure/" class="nav-link">Pipeline no Azure com Airflow</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../databricks/" class="nav-link">Lakehouse no Databricks (anterior)</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../gold/" class="nav-link">Camada Gold</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../dashboard/" class="nav-link">Dashboard</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../minio/" class="nav-link">MVP local (MinIO e Airflow)</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../validacao/" class="nav-link">Validação</a>
+                            </li>
+                        </ul>
+
+                    <ul class="nav navbar-nav ms-md-auto">
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" data-bs-toggle="modal" data-bs-target="#mkdocs_search_modal">
+                                <i class="fa fa-search"></i> Search
+                            </a>
+                        </li>
+                            <li class="nav-item">
+                                <a rel="prev" href="../modelagem/" class="nav-link">
+                                    <i class="fa fa-arrow-left"></i> Previous
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a rel="next" href="../azure/" class="nav-link">
+                                    Next <i class="fa fa-arrow-right"></i>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="https://github.com/02kamk/Trabalho_Final_Engenharia_de_Dados/edit/master/docs/banco.md" class="nav-link"><i class="fa-brands fa-github"></i> Edit on GitHub</a>
+                            </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="row">
+                    <div class="col-md-3"><div class="navbar-expand-md bs-sidebar hidden-print affix" role="complementary">
+    <div class="navbar-header">
+        <button type="button" class="navbar-toggler collapsed" data-bs-toggle="collapse" data-bs-target="#toc-collapse" title="Table of Contents">
+            <span class="fa fa-angle-down"></span>
+        </button>
+    </div>
+
+    
+    <div id="toc-collapse" class="navbar-collapse collapse card bg-body-tertiary">
+        <ul class="nav flex-column">
+            
+            <li class="nav-item" data-bs-level="1"><a href="#banco-de-origem" class="nav-link">Banco de origem</a>
+              <ul class="nav flex-column">
+            <li class="nav-item" data-bs-level="2"><a href="#visao-geral" class="nav-link">Visão geral</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#passo-a-passo" class="nav-link">Passo a passo</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#limites-do-plano-gratuito-do-neon" class="nav-link">Limites do plano gratuito do Neon</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#tamanho-por-tabela" class="nav-link">Tamanho por tabela</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#seguranca" class="nav-link">Segurança</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#situacao" class="nav-link">Situação</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+              </ul>
+            </li>
+        </ul>
+    </div>
+</div></div>
+                    <div class="col-md-9" role="main">
+
+<h1 id="banco-de-origem">Banco de origem<a class="headerlink" href="#banco-de-origem" title="Permanent link">&para;</a></h1>
+<p>Esta página documenta como criar o banco de origem e carregar os dados tratados. O modelo está em <a href="../modelo/">Modelo de dados</a>.</p>
+<p>O banco fica no <a href="https://neon.com">Neon</a>, um PostgreSQL gerenciado. A primeira versão do projeto usava o Supabase, cujo plano gratuito limita o banco a 500 MB; a base nova ocupa cerca de 770 MB, e o plano gratuito do Neon permite 1 GB por projeto.</p>
+<h2 id="visao-geral">Visão geral<a class="headerlink" href="#visao-geral" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Arquivo</th>
+<th>Função</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>notebooks/coleta.ipynb</code></td>
+<td>Coleta os dados brutos em <code>dados/brutos/amrec/</code>.</td>
+</tr>
+<tr>
+<td><code>notebooks/tratamento.ipynb</code></td>
+<td>Gera um CSV por tabela em <code>dados/tratados/</code>.</td>
+</tr>
+<tr>
+<td><code>sql/origem.sql</code></td>
+<td>DDL. Recria do zero o esquema <code>origem</code>, com as 15 tabelas, chaves, restrições, índices e a coluna de controle <code>atualizado_em</code>, em uma única transação.</td>
+</tr>
+<tr>
+<td><code>sql/carga.sql</code></td>
+<td>Carga. Copia os CSVs de <code>dados/tratados/</code> para as tabelas, em uma única transação.</td>
+</tr>
+<tr>
+<td><code>sql/validacao.sql</code></td>
+<td>Validação. Mostra as contagens, o critério de 10 mil linhas, as restrições, a distribuição por ano, a proteção de CPF e o tamanho do esquema. Só faz leitura.</td>
+</tr>
+<tr>
+<td><code>.neon</code></td>
+<td>Liga a pasta ao projeto Neon (organização, projeto e branch). Fora do Git.</td>
+</tr>
+<tr>
+<td><code>.env.neon</code></td>
+<td>Strings de conexão do Neon (<code>DATABASE_URL</code> e <code>DATABASE_URL_UNPOOLED</code>). Fora do Git.</td>
+</tr>
+</tbody>
+</table>
+<p>Os CSVs de <code>dados/tratados/</code> não ficam no Git: somam cerca de 400 MB, acima do limite de arquivo do GitHub. Eles são reproduzidos rodando os dois notebooks.</p>
+<h2 id="passo-a-passo">Passo a passo<a class="headerlink" href="#passo-a-passo" title="Permanent link">&para;</a></h2>
+<h3 id="1-acesso-ao-projeto-neon">1. Acesso ao projeto Neon<a class="headerlink" href="#1-acesso-ao-projeto-neon" title="Permanent link">&para;</a></h3>
+<p>O projeto é <code>aged-dawn-21484247</code> (branch <code>production</code>). Há duas formas de obter a conexão:</p>
+<ul>
+<li><strong>Pela CLI do Neon</strong> (recomendado para quem tem acesso à organização): instale com <code>npm i -g neon</code>, entre com <code>neon login</code> e, na raiz do repositório, rode <code>neon link --project-id aged-dawn-21484247 --no-env-pull -y</code> e depois <code>neon env pull --file .env.neon</code>.</li>
+<li><strong>Pela string de conexão</strong>: o responsável pelo projeto envia a URL por um canal privado da equipe, nunca pelo GitHub, e cada integrante a grava em <code>.env.neon</code> como <code>DATABASE_URL_UNPOOLED=...</code>.</li>
+</ul>
+<p>O Neon fornece duas conexões para o mesmo banco:</p>
+<table>
+<thead>
+<tr>
+<th>Variável</th>
+<th>Tipo</th>
+<th>Quando usar</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>DATABASE_URL_UNPOOLED</code></td>
+<td>direta</td>
+<td>DDL, carga, <code>pg_dump</code> e leituras grandes do pipeline (Spark)</td>
+</tr>
+<tr>
+<td><code>DATABASE_URL</code></td>
+<td>com pool (PgBouncer, host com <code>-pooler</code>)</td>
+<td>aplicações com muitas conexões curtas</td>
+</tr>
+</tbody>
+</table>
+<p>Use a direta para tudo o que está nesta página e para o pipeline: comandos de sessão e leituras longas podem falhar pela conexão com pool.</p>
+<h3 id="2-instalar-o-cliente-psql">2. Instalar o cliente <code>psql</code><a class="headerlink" href="#2-instalar-o-cliente-psql" title="Permanent link">&para;</a></h3>
+<p>O <code>psql</code> acompanha o instalador do PostgreSQL. No Windows, instale o PostgreSQL ou apenas as <strong>Command Line Tools</strong> e confirme:</p>
+<pre><code class="language-powershell">psql --version
+</code></pre>
+<h3 id="3-gerar-os-csvs">3. Gerar os CSVs<a class="headerlink" href="#3-gerar-os-csvs" title="Permanent link">&para;</a></h3>
+<p>Rode <code>notebooks/tratamento.ipynb</code> do início ao fim (no VS Code ou Jupyter, <strong>Restart &amp; Run All</strong>). Ele termina gravando os 15 CSVs em <code>dados/tratados/</code> e só exporta se todas as conferências passarem: chaves primárias e únicas, chaves estrangeiras sem órfãos, regras de domínio e o critério de 80% das tabelas com 10 mil linhas ou mais.</p>
+<h3 id="4-criar-as-tabelas-carregar-e-validar">4. Criar as tabelas, carregar e validar<a class="headerlink" href="#4-criar-as-tabelas-carregar-e-validar" title="Permanent link">&para;</a></h3>
+<p>Na raiz do repositório, no PowerShell:</p>
+<pre><code class="language-powershell">$env:DATABASE_URL = (Get-Content .env.neon | Where-Object { $_ -like 'DATABASE_URL_UNPOOLED=*' }) -replace '^DATABASE_URL_UNPOOLED=', '' -replace '^&quot;|&quot;$', ''
+psql --dbname=&quot;$env:DATABASE_URL&quot; -X -v ON_ERROR_STOP=1 -f sql/origem.sql
+psql --dbname=&quot;$env:DATABASE_URL&quot; -X -v ON_ERROR_STOP=1 -f sql/carga.sql
+psql --dbname=&quot;$env:DATABASE_URL&quot; -X -v ON_ERROR_STOP=1 -f sql/validacao.sql
+Remove-Item Env:DATABASE_URL
+</code></pre>
+<div class="admonition danger">
+<p class="admonition-title">O DDL apaga o esquema <code>origem</code></p>
+<p>O <code>origem.sql</code> começa com <code>DROP SCHEMA IF EXISTS origem CASCADE</code>: tudo o que estiver no esquema é apagado e recriado. Como o banco é inteiramente reproduzido a partir dos CSVs, isso garante que cada carga parte de um estado limpo. Não guarde no esquema <code>origem</code> nada que não venha da carga.</p>
+</div>
+<p>A carga segue a ordem das chaves estrangeiras e é transacional: qualquer erro desfaz tudo. Cada <code>\copy</code> lista as colunas e usa <code>HEADER MATCH</code>, então um CSV com colunas diferentes do esperado interrompe a carga em vez de deslocar valores. Ao final, roda <code>ANALYZE</code>.</p>
+<h2 id="limites-do-plano-gratuito-do-neon">Limites do plano gratuito do Neon<a class="headerlink" href="#limites-do-plano-gratuito-do-neon" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Limite (por projeto, por mês)</th>
+<th>Cota</th>
+<th>Uso atual</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Armazenamento</td>
+<td>1 GB</td>
+<td>771 MB</td>
+</tr>
+<tr>
+<td>Processamento</td>
+<td>100 CU-horas</td>
+<td>carga completa em pouco mais de 1 minuto</td>
+</tr>
+<tr>
+<td>Transferência de dados para fora</td>
+<td>5 GB</td>
+<td>uma extração completa de todas as tabelas transfere cerca de 0,5 GB</td>
+</tr>
+</tbody>
+</table>
+<p>Se o processamento ou a transferência acabarem, o Neon suspende o banco até o início do mês seguinte. Os dados não se perdem, mas nenhuma conexão funciona. Por isso:</p>
+<ul>
+<li>no desenvolvimento do pipeline, teste a ingestão com poucas tabelas ou com <code>LIMIT</code>, e rode a extração completa só quando necessário;</li>
+<li>use a ingestão incremental pela coluna <code>atualizado_em</code> nas execuções agendadas;</li>
+<li>acompanhe o consumo no painel do projeto no Neon.</li>
+</ul>
+<p>O banco suspende sozinho depois de 5 minutos sem uso e volta na conexão seguinte, com uma espera de frações de segundo.</p>
+<h2 id="tamanho-por-tabela">Tamanho por tabela<a class="headerlink" href="#tamanho-por-tabela" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Tabela</th>
+<th style="text-align: right;">Total</th>
+<th style="text-align: right;">Dados</th>
+<th style="text-align: right;">Índices</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>empenho</code></td>
+<td style="text-align: right;">226 MB</td>
+<td style="text-align: right;">170 MB</td>
+<td style="text-align: right;">56 MB</td>
+</tr>
+<tr>
+<td><code>pagamento</code></td>
+<td style="text-align: right;">170 MB</td>
+<td style="text-align: right;">147 MB</td>
+<td style="text-align: right;">23 MB</td>
+</tr>
+<tr>
+<td><code>documento_fiscal</code></td>
+<td style="text-align: right;">64 MB</td>
+<td style="text-align: right;">32 MB</td>
+<td style="text-align: right;">32 MB</td>
+</tr>
+<tr>
+<td><code>liquidacao</code></td>
+<td style="text-align: right;">58 MB</td>
+<td style="text-align: right;">36 MB</td>
+<td style="text-align: right;">22 MB</td>
+</tr>
+<tr>
+<td><code>item_empenho</code></td>
+<td style="text-align: right;">46 MB</td>
+<td style="text-align: right;">27 MB</td>
+<td style="text-align: right;">19 MB</td>
+</tr>
+<tr>
+<td><code>empenho_documento_fiscal</code></td>
+<td style="text-align: right;">45 MB</td>
+<td style="text-align: right;">23 MB</td>
+<td style="text-align: right;">22 MB</td>
+</tr>
+<tr>
+<td>demais 9 tabelas</td>
+<td style="text-align: right;">~100 MB</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+</tr>
+</tbody>
+</table>
+<p>Medição feita antes da inclusão de <code>atualizado_em</code>, que acrescentou cerca de 55 MB (coluna e índice) ao total.</p>
+<h2 id="seguranca">Segurança<a class="headerlink" href="#seguranca" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>.env</code>, <code>.env.neon</code> e <code>.neon</code> estão no <code>.gitignore</code>. Antes de cada commit, confira com <code>git status</code> que nenhum deles aparece.</li>
+<li>CPF nunca é gravado completo: o tratamento mascara no padrão <code>***XXXXXX**</code> os CPFs publicados inteiros, inclusive dentro de textos livres. A validação confere que não há CPF completo na tabela <code>credor</code>.</li>
+<li>Não compartilhe a string de conexão fora da equipe.</li>
+</ul>
+<h2 id="situacao">Situação<a class="headerlink" href="#situacao" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Etapa</th>
+<th>Status</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DDL versionado (<code>sql/origem.sql</code>)</td>
+<td>Concluído</td>
+</tr>
+<tr>
+<td>CSVs gerados pelo tratamento (<code>dados/tratados/</code>)</td>
+<td>Concluído</td>
+</tr>
+<tr>
+<td>Teste completo em PostgreSQL 18 local</td>
+<td>Concluído</td>
+</tr>
+<tr>
+<td>Carga no Neon (PostgreSQL 18.7), 17/11/2026: DDL em 8 s, carga em 67 s, validação sem pendências</td>
+<td>Concluído</td>
+</tr>
+</tbody>
+</table>
+<p>Referências: <a href="https://neon.com/docs/introduction/plans">Planos do Neon</a>, <a href="https://neon.com/docs/connect/connection-pooling">Conexões com e sem pool</a>.</p></div>
+            </div>
+        </div>
+
+        <footer class="col-md-12">
+            <hr>
+            <p>Documentation built with <a href="https://www.mkdocs.org/">MkDocs</a>.</p>
+        </footer>
+        <script src="../js/bootstrap.bundle.min.js"></script>
+        <script>
+            var base_url = "..",
+                shortcuts = {"help": 191, "next": 78, "previous": 80, "search": 83};
+        </script>
+        <script src="../js/base.js"></script>
+        <script src="../search/main.js"></script>
+
+        <div class="modal" id="mkdocs_search_modal" tabindex="-1" role="dialog" aria-labelledby="searchModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="searchModalLabel">Search</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>From here you can search these documents. Enter your search terms below.</p>
+                <form>
+                    <div class="form-group">
+                        <input type="search" class="form-control" placeholder="Search..." id="mkdocs-search-query" title="Type search term here">
+                    </div>
+                </form>
+                <div id="mkdocs-search-results" data-no-results-text="No results found"></div>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div><div class="modal" id="mkdocs_keyboard_modal" tabindex="-1" role="dialog" aria-labelledby="keyboardModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="keyboardModalLabel">Keyboard Shortcuts</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th style="width: 20%;">Keys</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="help shortcut"><kbd>?</kbd></td>
+                    <td>Open this help</td>
+                  </tr>
+                  <tr>
+                    <td class="next shortcut"><kbd>n</kbd></td>
+                    <td>Next page</td>
+                  </tr>
+                  <tr>
+                    <td class="prev shortcut"><kbd>p</kbd></td>
+                    <td>Previous page</td>
+                  </tr>
+                  <tr>
+                    <td class="search shortcut"><kbd>s</kbd></td>
+                    <td>Search</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div>
+
+    </body>
+</html>

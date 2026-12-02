@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        
+        
+        <link rel="canonical" href="https://02kamk.github.io/Trabalho_Final_Engenharia_de_Dados/azure/">
+        <link rel="shortcut icon" href="../img/favicon.ico">
+        <title>Pipeline no Azure com Airflow - Despesas públicas da AMREC</title>
+        <link href="../css/bootstrap.min.css" rel="stylesheet">
+        <link href="../css/fontawesome.min.css" rel="stylesheet">
+        <link href="../css/brands.min.css" rel="stylesheet">
+        <link href="../css/solid.min.css" rel="stylesheet">
+        <link href="../css/v4-font-face.min.css" rel="stylesheet">
+        <link href="../css/base.css" rel="stylesheet">
+        <link id="hljs-light" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" >
+        <link id="hljs-dark" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github-dark.min.css" disabled>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script>hljs.highlightAll();</script> 
+    </head>
+
+    <body>
+        <div class="navbar fixed-top navbar-expand-lg navbar-dark bg-primary">
+            <div class="container">
+                <a class="navbar-brand" href="..">Despesas públicas da AMREC</a>
+                <!-- Expander button -->
+                <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar-collapse" aria-controls="navbar-collapse" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <!-- Expanded navigation -->
+                <div id="navbar-collapse" class="navbar-collapse collapse">
+                        <!-- Main navigation -->
+                        <ul class="nav navbar-nav">
+                            <li class="nav-item">
+                                <a href=".." class="nav-link">Projeto</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../arquitetura/" class="nav-link">Arquitetura</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../coleta-amrec/" class="nav-link">Coleta da AMREC</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../fontes/" class="nav-link">Fontes e inventário</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../modelo/" class="nav-link">Modelo de dados</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../modelagem/" class="nav-link">Modelo anterior</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../banco/" class="nav-link">Banco de origem</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="./" class="nav-link active" aria-current="page">Pipeline no Azure com Airflow</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../databricks/" class="nav-link">Lakehouse no Databricks (anterior)</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../gold/" class="nav-link">Camada Gold</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../dashboard/" class="nav-link">Dashboard</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../minio/" class="nav-link">MVP local (MinIO e Airflow)</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../validacao/" class="nav-link">Validação</a>
+                            </li>
+                        </ul>
+
+                    <ul class="nav navbar-nav ms-md-auto">
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" data-bs-toggle="modal" data-bs-target="#mkdocs_search_modal">
+                                <i class="fa fa-search"></i> Search
+                            </a>
+                        </li>
+                            <li class="nav-item">
+                                <a rel="prev" href="../banco/" class="nav-link">
+                                    <i class="fa fa-arrow-left"></i> Previous
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a rel="next" href="../databricks/" class="nav-link">
+                                    Next <i class="fa fa-arrow-right"></i>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="https://github.com/02kamk/Trabalho_Final_Engenharia_de_Dados/edit/master/docs/azure.md" class="nav-link"><i class="fa-brands fa-github"></i> Edit on GitHub</a>
+                            </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="row">
+                    <div class="col-md-3"><div class="navbar-expand-md bs-sidebar hidden-print affix" role="complementary">
+    <div class="navbar-header">
+        <button type="button" class="navbar-toggler collapsed" data-bs-toggle="collapse" data-bs-target="#toc-collapse" title="Table of Contents">
+            <span class="fa fa-angle-down"></span>
+        </button>
+    </div>
+
+    
+    <div id="toc-collapse" class="navbar-collapse collapse card bg-body-tertiary">
+        <ul class="nav flex-column">
+            
+            <li class="nav-item" data-bs-level="1"><a href="#pipeline-no-azure-com-airflow" class="nav-link">Pipeline no Azure com Airflow</a>
+              <ul class="nav flex-column">
+            <li class="nav-item" data-bs-level="2"><a href="#recursos-no-azure" class="nav-link">Recursos no Azure</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#camadas-e-pastas-no-lake" class="nav-link">Camadas e pastas no lake</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#arquivos" class="nav-link">Arquivos</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#credenciais" class="nav-link">Credenciais</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#como-rodar" class="nav-link">Como rodar</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#validacao" class="nav-link">Validação</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#bronze-como-executar-no-azure" class="nav-link">Bronze: como executar no Azure</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#silver-como-executar-no-azure" class="nav-link">Silver: como executar no Azure</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#testes-da-gold" class="nav-link">Testes da Gold</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+              </ul>
+            </li>
+        </ul>
+    </div>
+</div></div>
+                    <div class="col-md-9" role="main">
+
+<h1 id="pipeline-no-azure-com-airflow">Pipeline no Azure com Airflow<a class="headerlink" href="#pipeline-no-azure-com-airflow" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p>Issues <a href="https://github.com/02kamk/Trabalho_Final_Engenharia_de_Dados/issues/59">#59</a>,
+<a href="https://github.com/02kamk/Trabalho_Final_Engenharia_de_Dados/issues/60">#60</a> e
+<a href="https://github.com/02kamk/Trabalho_Final_Engenharia_de_Dados/issues/61">#61</a> (Milestone 8: Infraestrutura na Azure).</p>
+</blockquote>
+<p>O pipeline saiu do Databricks. O data lake fica no <strong>Azure Data Lake Storage Gen2</strong>, e o <strong>Airflow</strong> e o <strong>Spark</strong>
+rodam em Docker na VM do grupo (Ubuntu no WSL). Os notebooks do Databricks estão sendo adaptados para scripts Python
+em <code>pipeline/</code>, com a mesma lógica: a Milestone 8 entregou a infraestrutura e a ingestão na <strong>Landing</strong>, e as
+Milestones 9 e 10 levaram a Bronze, a Silver e a Gold para o Azure. A arquitetura completa está em
+<a href="../arquitetura/">Arquitetura</a>.</p>
+<pre><code class="language-text">Neon (origem)  →  VM: Airflow + Spark (Docker)  →  Azure Data Lake Storage Gen2
+                  orquestra e processa             container datalake-amrec:
+                                                   landing/ bronze/ silver/ gold/ controle/ referencia/
+</code></pre>
+<h2 id="recursos-no-azure">Recursos no Azure<a class="headerlink" href="#recursos-no-azure" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Recurso</th>
+<th>Nome</th>
+<th>Configuração</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Grupo de recursos</td>
+<td><code>rg-amrec</code></td>
+<td>Brazil South</td>
+</tr>
+<tr>
+<td>Conta de armazenamento</td>
+<td><code>amreclakekm</code></td>
+<td>Standard, LRS, <strong>namespace hierárquico habilitado</strong> (Data Lake Storage Gen2)</td>
+</tr>
+<tr>
+<td>Container</td>
+<td><code>datalake-amrec</code></td>
+<td>Privado</td>
+</tr>
+<tr>
+<td>Orçamento</td>
+<td>alerta mensal</td>
+<td>Aviso por e-mail ao atingir 80%</td>
+</tr>
+</tbody>
+</table>
+<p>O namespace hierárquico é o que transforma o armazenamento em Data Lake Storage Gen2, com pastas de verdade, que o
+Delta Lake precisa. Ele só pode ser escolhido na criação da conta.</p>
+<p>O Spark acessa o lake pelo endereço <code>abfss://datalake-amrec@amreclakekm.dfs.core.windows.net/&lt;camada&gt;/&lt;tabela&gt;</code>,
+autenticado com a chave de acesso da conta.</p>
+<h2 id="camadas-e-pastas-no-lake">Camadas e pastas no lake<a class="headerlink" href="#camadas-e-pastas-no-lake" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Pasta</th>
+<th>Conteúdo</th>
+<th>Situação</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>landing/&lt;tabela&gt;/run_id=&lt;execução&gt;/</code></td>
+<td>CSV bruto exportado do Neon (<code>pipeline/03_landing.py</code>)</td>
+<td>✅ Implementada</td>
+</tr>
+<tr>
+<td><code>controle/controle_landing</code></td>
+<td>Watermark de cada tabela e linhas de cada execução</td>
+<td>✅ Implementada</td>
+</tr>
+<tr>
+<td><code>bronze/&lt;tabela&gt;</code></td>
+<td>Delta com o CSV da Landing em texto e colunas de controle (<code>pipeline/04_bronze.py</code>)</td>
+<td>✅ Executada no Azure (27/11)</td>
+</tr>
+<tr>
+<td><code>controle/controle_bronze</code></td>
+<td>Execuções da Landing já processadas pela Bronze</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>silver/&lt;tabela&gt;</code></td>
+<td>Delta tipado, limpo, sem duplicatas, com MERGE pela chave (<code>pipeline/05_silver.py</code>)</td>
+<td>✅ Executada no Azure (27/11)</td>
+</tr>
+<tr>
+<td><code>controle/controle_silver</code></td>
+<td>Execuções da Landing já aplicadas na Silver</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>gold/&lt;tabela&gt;</code></td>
+<td>Modelo estrela: dimensões com SCD tipo 2, <code>fato_empenho</code> e tabelas <code>agg_</code> (<code>pipeline/06_gold_dimensoes.py</code> e <code>07_gold_fatos.py</code>)</td>
+<td>✅ Executada no Azure (27/11)</td>
+</tr>
+<tr>
+<td><code>controle/controle_gold</code></td>
+<td>Watermark de cada tabela da Silver lida pela Gold</td>
+<td>✅</td>
+</tr>
+<tr>
+<td><code>referencia/</code></td>
+<td>Cópias de <code>databricks/referencia/*.csv</code>, usadas pela Gold</td>
+<td>✅</td>
+</tr>
+</tbody>
+</table>
+<p>O modelo da Gold, as regras de negócio e os indicadores estão em <a href="../gold/">Camada Gold</a>.</p>
+<h3 id="como-a-landing-funciona">Como a Landing funciona<a class="headerlink" href="#como-a-landing-funciona" title="Permanent link">&para;</a></h3>
+<p>Toda tabela do Neon tem <code>atualizado_em</code>. A tabela <code>controle/controle_landing</code> guarda o maior valor já carregado de cada
+tabela (o <em>watermark</em>). Cada execução consulta no Neon só as linhas com <code>atualizado_em</code> maior que esse valor; o filtro
+roda no próprio Postgres, então só o que mudou é transferido. Tabela sem novidade não gera arquivo. O script lê de
+volta cada CSV gravado para conferir a quantidade de linhas e calcular o novo watermark.</p>
+<h3 id="o-que-mudou-em-relacao-ao-databricks">O que mudou em relação ao Databricks<a class="headerlink" href="#o-que-mudou-em-relacao-ao-databricks" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>No Databricks</th>
+<th>Aqui</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Catálogo federado do Neon</td>
+<td>Leitura por JDBC, com o filtro <code>atualizado_em &gt; watermark</code> executado no próprio Postgres</td>
+</tr>
+<tr>
+<td>Volume <code>landing</code> e tabelas <code>workspace.amrec_*</code></td>
+<td>Pastas no Azure Data Lake Storage (<code>DeltaTable.forPath</code>)</td>
+</tr>
+<tr>
+<td><code>sk</code> das dimensões como coluna de identidade</td>
+<td><code>sk</code> calculada no código: maior <code>sk</code> existente + 1, 2, 3...</td>
+</tr>
+<tr>
+<td><code>dbutils</code>, <code>display</code>, <code>spark</code> pronto</td>
+<td>Funções de <code>pipeline/comum.py</code> (<code>criar_spark</code>, <code>ler</code>, <code>gravar</code>, <code>apagar</code>, <code>mostrar</code>)</td>
+</tr>
+<tr>
+<td>Databricks Jobs</td>
+<td>DAG <code>amrec_pipeline</code> do Airflow</td>
+</tr>
+</tbody>
+</table>
+<h2 id="arquivos">Arquivos<a class="headerlink" href="#arquivos" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Arquivo</th>
+<th>O que é</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>compose.pipeline.yml</code></td>
+<td>Sobe o Airflow (modo <em>standalone</em>) com o Spark, montando <code>dags/</code>, <code>pipeline/</code> e <code>databricks/referencia/</code></td>
+</tr>
+<tr>
+<td><code>docker/airflow-spark/Dockerfile</code></td>
+<td>Airflow 3.4 + Java 17 (Eclipse Temurin) + PySpark 3.5.3 + delta-spark 3.2.1</td>
+</tr>
+<tr>
+<td><code>pipeline/comum.py</code></td>
+<td>Sessão Spark com Delta e acesso ao Azure, caminhos do lake, leitura do Neon e funções para ler e gravar tabelas Delta no lake (usadas também pelas próximas camadas)</td>
+</tr>
+<tr>
+<td><code>pipeline/00_teste_conexao.py</code></td>
+<td>Teste de ponta a ponta: lê o Neon, grava, lê e faz MERGE numa tabela Delta em <code>_teste/</code></td>
+</tr>
+<tr>
+<td><code>pipeline/03_landing.py</code></td>
+<td>Ingestão incremental Neon → Landing</td>
+</tr>
+<tr>
+<td><code>pipeline/04_bronze.py</code></td>
+<td>Landing → Bronze (Delta, append, só execuções novas)</td>
+</tr>
+<tr>
+<td><code>pipeline/05_silver.py</code></td>
+<td>Bronze → Silver (tipagem, limpeza, qualidade, deduplicação e MERGE)</td>
+</tr>
+<tr>
+<td><code>pipeline/06_gold_dimensoes.py</code></td>
+<td>Dimensões da Gold com SCD tipo 2 e a <code>dim_data</code></td>
+</tr>
+<tr>
+<td><code>pipeline/07_gold_fatos.py</code></td>
+<td><code>fato_empenho</code> incremental e as tabelas <code>agg_</code> usadas pelo dashboard</td>
+</tr>
+<tr>
+<td><code>pipeline/08_testes_gold.py</code></td>
+<td>Testes da Gold, só leitura (ver <a href="#testes-da-gold">Testes da Gold</a>)</td>
+</tr>
+<tr>
+<td><code>dags/amrec_pipeline.py</code></td>
+<td>A DAG do pipeline, da <code>landing</code> aos testes da Gold</td>
+</tr>
+</tbody>
+</table>
+<p>Os pacotes Java do Spark (Delta, <code>hadoop-azure</code> e o driver do PostgreSQL) são baixados do Maven Central na primeira
+execução e ficam guardados no volume <code>spark-ivy</code>.</p>
+<p>O Java vem da imagem oficial Eclipse Temurin, e não do <code>apt</code> do Debian: na montagem da imagem, os downloads do <code>apt</code>
+falharam várias vezes com <em>Hash Sum mismatch</em>, e o Temurin já traz os certificados que o Java usa para baixar os
+pacotes do Spark por HTTPS.</p>
+<h2 id="credenciais">Credenciais<a class="headerlink" href="#credenciais" title="Permanent link">&para;</a></h2>
+<p>Ficam em dois arquivos na raiz do repositório, <strong>fora do Git</strong> (os dois estão no <code>.gitignore</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Arquivo</th>
+<th>Variáveis</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>.env</code></td>
+<td><code>AZURE_STORAGE_ACCOUNT</code>, <code>AZURE_STORAGE_KEY</code>, <code>AZURE_CONTAINER</code> (modelo em <code>.env.example</code>)</td>
+</tr>
+<tr>
+<td><code>.env.neon</code></td>
+<td><code>DATABASE_URL_UNPOOLED</code> (ver <a href="../banco/">Banco de origem</a>)</td>
+</tr>
+</tbody>
+</table>
+<p>A chave do Azure fica em <strong>amreclakekm → Segurança + rede → Chaves de acesso</strong>. Se ela for exposta (num print, num
+commit ou numa mensagem), gire a chave nessa mesma tela e atualize o <code>.env</code>.</p>
+<h2 id="como-rodar">Como rodar<a class="headerlink" href="#como-rodar" title="Permanent link">&para;</a></h2>
+<p>No Ubuntu (WSL), na raiz do repositório:</p>
+<pre><code class="language-bash">cd &quot;/mnt/c/.../Trabalho_Final_Engenharia_de_Dados&quot;
+
+# 1. Montar a imagem e ligar o Airflow (a primeira vez leva alguns minutos)
+docker compose -f compose.pipeline.yml up -d --build
+
+# 2. Testar Neon → Spark → Delta → Azure
+docker compose -f compose.pipeline.yml exec airflow python /opt/airflow/pipeline/00_teste_conexao.py
+</code></pre>
+<p>O teste tem que terminar com <code>OK: Neon, Spark, Delta e Azure Data Lake Storage funcionando juntos.</code></p>
+<p>Depois de alterar o <code>.env</code> ou o <code>.env.neon</code>, recrie o contêiner para ele ler os arquivos de novo:
+<code>docker compose -f compose.pipeline.yml up -d --force-recreate</code>.</p>
+<p>Se o teste parar com <code>JAVA_GATEWAY_EXITED</code>, o volume <code>spark-ivy</code> foi criado com dono <code>root</code> e o Spark não consegue
+baixar os pacotes. O Dockerfile já cria a pasta com o dono certo, mas um volume criado antes dessa correção continua com
+o dono antigo. Para corrigir sem apagar nada:
+<code>docker compose -f compose.pipeline.yml exec -u root airflow chown -R airflow:0 /home/airflow/.ivy2</code>.</p>
+<h3 id="airflow">Airflow<a class="headerlink" href="#airflow" title="Permanent link">&para;</a></h3>
+<p>O painel fica em <a href="http://localhost:8080">http://localhost:8080</a>, com o usuário <code>admin</code>. A senha é gerada pelo próprio Airflow:</p>
+<pre><code class="language-bash">docker compose -f compose.pipeline.yml exec airflow cat /opt/airflow/simple_auth_manager_passwords.json.generated
+</code></pre>
+<p>A DAG <code>amrec_pipeline</code> roda os scripts do <code>03</code> ao <code>08</code>, um por tarefa, na ordem da lista <code>ETAPAS</code> do arquivo
+<code>dags/amrec_pipeline.py</code>:</p>
+<pre><code class="language-text">landing → bronze → silver → gold_dimensoes → gold_fatos → testes_gold
+</code></pre>
+<p><img alt="DAG amrec_pipeline no Airflow, com as 6 tarefas" src="../img/azure/airflow_dag.png" /></p>
+<table>
+<thead>
+<tr>
+<th>Configuração</th>
+<th>Valor</th>
+<th>Motivo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Agendamento</td>
+<td>Todo dia às 06:00 (America/Sao_Paulo)</td>
+<td>A origem muda pouco, e a carga incremental lê só o que mudou</td>
+</tr>
+<tr>
+<td>Execuções simultâneas</td>
+<td>1</td>
+<td>Duas execuções juntas leriam e gravariam os mesmos watermarks</td>
+</tr>
+<tr>
+<td>Novas tentativas</td>
+<td>Nenhuma</td>
+<td>Uma falha indica um problema a corrigir. Depois de corrigir, basta rodar de novo: cada camada só grava o controle depois da carga, e a Silver e a Gold usam MERGE</td>
+</tr>
+</tbody>
+</table>
+<p>Para rodar manualmente, ligue a chave da <code>amrec_pipeline</code> e clique em <strong>▶ Trigger</strong>. O agendamento só funciona
+enquanto o contêiner estiver ligado.</p>
+<p>A primeira execução traz o Neon inteiro (3,4 milhões de linhas, cerca de 0,5 GB da cota mensal de transferência do
+Neon). As seguintes leem só as linhas com <code>atualizado_em</code> maior que o watermark de cada tabela.</p>
+<h2 id="validacao">Validação<a class="headerlink" href="#validacao" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Teste de conexão (25/11/2026):</strong> <code>00_teste_conexao.py</code> leu os 12 municípios do Neon, gravou a tabela Delta em
+  <code>_teste/municipio</code> no Azure, fez um MERGE e terminou com <code>OK</code>.</li>
+<li><strong>Primeira carga da Landing pela DAG (25/11/2026):</strong> <strong>3.447.345 linhas</strong> nas 15 tabelas, conferidas pela soma de
+  <code>controle/controle_landing</code>. O total é igual ao do <a href="../validacao/"><code>docs/validacao.md</code></a>, tabela por tabela. A tarefa
+  foi interrompida uma vez (o contêiner foi recriado no meio da carga) e retomada pelo Airflow: as tabelas já
+  gravadas não foram repetidas, porque cada uma só entra no controle depois de conferida.</li>
+<li><strong>Reexecução sem mudanças na origem:</strong> 0 linhas gravadas (carga incremental).</li>
+<li><strong>Primeira carga da Bronze (27/11/2026):</strong> <strong>3.447.345 linhas</strong> nas 15 tabelas, iguais à Landing. A Landing tinha
+  dois <code>run_id</code>, porque a carga de 25/11 foi interrompida e retomada; a Bronze juntou as duas execuções sem perder nem
+  duplicar linhas, e registrou cada uma em <code>controle/controle_bronze</code>. Levou cerca de 6 minutos.</li>
+</ul>
+<p><img alt="Primeira carga da Bronze no Azure" src="../img/azure/bronze_azure.png" /></p>
+<ul>
+<li><strong>Silver (27/11/2026):</strong> nas 15 tabelas, <code>linhas</code> é igual a <code>chaves_distintas</code>, ou seja, uma linha por chave. Na
+  primeira execução, 13 tabelas foram gravadas e a <code>diaria</code> falhou: alguns registros têm o ano digitado errado na origem
+  (como <code>0024</code>), e o Spark fora do Databricks não grava datas anteriores a 1582 sem configuração. Depois de acrescentar
+  <code>spark.sql.parquet.datetimeRebaseModeInWrite</code> e <code>InRead</code> = <code>CORRECTED</code> no <code>pipeline/comum.py</code>, a nova execução gravou
+  só a <code>diaria</code> e a <code>pagamento_extraorcamentario</code>, sem refazer as 13 que já estavam no controle.</li>
+</ul>
+<p><img alt="Silver no Azure: linhas iguais às chaves distintas" src="../img/azure/silver_azure.png" /></p>
+<ul>
+<li><strong>Reexecução da Silver sem mudanças:</strong> <code>nada novo na Bronze</code> nas 15 tabelas e 0 linhas aplicadas.</li>
+</ul>
+<p><img alt="Reexecução da Silver" src="../img/azure/silver_azure_reexecucao.png" /></p>
+<ul>
+<li><strong>Dimensões da Gold (27/11/2026):</strong> <code>dim_municipio</code> com 12 chaves e 12 versões, <code>dim_funcao</code> com 28,
+  <code>dim_elemento_despesa</code> com 50 e <code>dim_data</code> com 1.461 dias. O script confere que há uma versão atual por chave, sem
+  sobreposição de datas e com <code>sk</code> única. Os avisos <code>WindowExec: No Partition Defined</code> vêm do <code>row_number</code> usado para
+  calcular a <code>sk</code>; como as dimensões têm no máximo 50 linhas, não pesam.</li>
+</ul>
+<p><img alt="Dimensões da Gold no Azure" src="../img/azure/gold_dimensoes_azure.png" /></p>
+<ul>
+<li><strong>Fatos da Gold (27/11/2026):</strong> <strong>458.797 empenhos</strong> e <strong>R$ 11.488.211.116,97</strong> de empenhado, os mesmos números do
+  Databricks (ver <a href="../gold/">Camada Gold</a>). Na reexecução sem mudanças, 0 empenhos recalculados.</li>
+</ul>
+<p><img alt="Fatos da Gold no Azure" src="../img/azure/gold_fatos_azure.png" /></p>
+<p><img alt="Reexecução dos fatos" src="../img/azure/gold_fatos_azure_reexecucao.png" /></p>
+<ul>
+<li><strong>Lake no portal do Azure:</strong> as pastas <code>landing</code>, <code>bronze</code>, <code>silver</code> e <code>gold</code>, mais <code>controle</code> e <code>referencia</code>. A pasta
+  <code>_teste</code> é do <code>00_teste_conexao.py</code> e não faz parte do pipeline.</li>
+</ul>
+<p><img alt="Container datalake-amrec no portal do Azure" src="../img/azure/container_azure.png" /></p>
+<h2 id="bronze-como-executar-no-azure">Bronze: como executar no Azure<a class="headerlink" href="#bronze-como-executar-no-azure" title="Permanent link">&para;</a></h2>
+<p>O <code>pipeline/04_bronze.py</code> adapta o <code>databricks/04_bronze.py</code> (issue #13). O resultado da primeira carga está em
+<a href="#validacao">Validação</a>.</p>
+<p><strong>Pré-requisitos:</strong> os arquivos <code>.env</code> e <code>.env.neon</code> preenchidos (ver <a href="#credenciais">Credenciais</a>) e a Landing já
+carregada, ou seja, <code>controle/controle_landing</code> com linhas.</p>
+<pre><code class="language-bash">cd &quot;/mnt/c/.../Trabalho_Final_Engenharia_de_Dados&quot;
+# 1. Garantir que o contêiner está ligado e com o código atual
+docker compose -f compose.pipeline.yml up -d --build
+
+# 2. Se a Landing ainda não foi carregada
+docker compose -f compose.pipeline.yml exec airflow python /opt/airflow/pipeline/03_landing.py
+
+# 3. Rodar a Bronze
+docker compose -f compose.pipeline.yml exec airflow python /opt/airflow/pipeline/04_bronze.py
+</code></pre>
+<p>Também dá para acionar a DAG <code>amrec_pipeline</code> no Airflow: a tarefa <code>bronze</code> roda depois da <code>landing</code>.</p>
+<p><strong>Como conferir o resultado</strong></p>
+<ol>
+<li>No fim do log, a tabela <code>controle_bronze</code> lista uma linha por tabela e execução da Landing.</li>
+<li>O total de linhas da Bronze deve ser igual à soma de <code>linhas</code> em <code>controle/controle_landing</code> (3.447.345 na primeira carga).</li>
+<li>No portal do Azure, em <strong>amreclakekm → Contêineres → datalake-amrec</strong>, devem existir as pastas <code>bronze/&lt;tabela&gt;</code> (15) e
+   <code>controle/controle_bronze</code>, cada uma com uma subpasta <code>_delta_log</code>.</li>
+<li>Uma segunda execução, sem nada novo na Landing, deve imprimir <code>nada novo na Landing</code> em todas as tabelas.</li>
+</ol>
+<p><strong>Se algo falhar:</strong> o controle só é gravado depois da conferência de linhas, então basta corrigir e rodar de novo. Se a
+execução tiver gravado parte da Bronze antes de falhar, o script apaga as linhas daquele <code>run_id</code> antes de gravar outra vez,
+e nada fica duplicado.</p>
+<h2 id="silver-como-executar-no-azure">Silver: como executar no Azure<a class="headerlink" href="#silver-como-executar-no-azure" title="Permanent link">&para;</a></h2>
+<p>O <code>pipeline/05_silver.py</code> adapta o <code>databricks/05_silver.py</code> (issue #14), com as mesmas regras de tipagem, limpeza,
+conferência de qualidade, deduplicação por <code>atualizado_em</code> e MERGE pela chave primária.</p>
+<p><strong>Pré-requisito:</strong> a Bronze já executada, com <code>controle/controle_bronze</code> preenchido.</p>
+<pre><code class="language-bash"># Depois da Bronze (04_bronze.py)
+docker compose -f compose.pipeline.yml exec airflow python /opt/airflow/pipeline/05_silver.py
+</code></pre>
+<p><strong>Como conferir o resultado</strong></p>
+<ol>
+<li>O log lista, por tabela, as linhas lidas e aplicadas, e termina com uma tabela de linhas e chaves distintas.</li>
+<li>Em toda tabela da Silver, <code>linhas</code> deve ser igual a <code>chaves_distintas</code> (uma linha por chave).</li>
+<li>No portal do Azure devem existir 15 pastas em <code>silver/&lt;tabela&gt;</code> e <code>controle/controle_silver</code>, cada uma com <code>_delta_log</code>.</li>
+<li>Uma segunda execução, sem nada novo na Bronze, deve imprimir <code>nada novo na Bronze</code> em todas as tabelas.</li>
+</ol>
+<p><strong>Se uma conferência de qualidade falhar</strong> (valor que não converte para o tipo ou chave nula), a execução para com a tabela e a
+coluna no erro e nada é gravado para ela. Corrija a causa e rode de novo: o controle só é gravado depois do MERGE, e o MERGE
+não duplica linhas.</p>
+<h2 id="testes-da-gold">Testes da Gold<a class="headerlink" href="#testes-da-gold" title="Permanent link">&para;</a></h2>
+<p>O <code>pipeline/08_testes_gold.py</code> adapta os testes da Gold feitos no Databricks (issue #55) e roda como última tarefa da DAG
+(<code>testes_gold</code>), depois da <code>gold_fatos</code>. Ele só lê o lake, e cada teste conta as linhas com problema:</p>
+<table>
+<thead>
+<tr>
+<th>Situação</th>
+<th>Quando</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>OK</code></td>
+<td>Nenhuma linha com problema</td>
+</tr>
+<tr>
+<td><code>FALHOU</code></td>
+<td>Erro no pipeline ou na Gold. No fim, o script para com erro e a tarefa fica vermelha no Airflow</td>
+</tr>
+<tr>
+<td><code>AVISO</code></td>
+<td>Característica dos dados, e não erro do pipeline. Aparece no resultado, mas não para a execução</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Grupo</th>
+<th>O que confere</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Pipeline</td>
+<td>Toda execução da Landing chegou à Bronze e à Silver (tabelas de <code>controle/</code>); o watermark do <code>controle_gold</code> alcançou o último <code>_processado_silver_em</code>; as 5 tabelas da Silver lidas pela Gold têm uma linha por chave</td>
+</tr>
+<tr>
+<td>Estrutura</td>
+<td>As 8 tabelas da Gold existem com as colunas do modelo</td>
+</tr>
+<tr>
+<td>Dimensões</td>
+<td><code>sk</code> única (aqui ela é calculada no <code>06</code>, e não mais pela coluna de identidade); uma versão atual por chave; versões contínuas de 1900-01-01 a 9999-12-31; versão atual igual à Silver; 12 municípios; membro <code>-1</code>; áreas e grupos válidos; <code>dim_data</code> com os 1.461 dias</td>
+</tr>
+<tr>
+<td>Fato</td>
+<td>Um registro por empenho; mesmos empenhos, valores e anulações da Silver; empenhado = original − anulado; colunas obrigatórias preenchidas; cada <code>sk</code> aponta para a versão da dimensão válida na data de emissão</td>
+</tr>
+<tr>
+<td>População</td>
+<td>Uma população por município e ano, de 2023 a 2026</td>
+</tr>
+<tr>
+<td>Agregados</td>
+<td>As tabelas <code>agg_</code> têm a mesma quantidade e o mesmo empenhado que o fato em cada município e ano; os grupos e as áreas somam o total</td>
+</tr>
+<tr>
+<td>Indicadores</td>
+<td>Os 4 indicadores calculados pela <code>agg_empenhado_municipio_ano</code> e direto pelo fato dão o mesmo valor em todos os anos</td>
+</tr>
+</tbody>
+</table>
+<p>Os dois avisos são o empenho com anulações maiores que o valor original (empenhado negativo) e o empenho do Atende.net com
+função ou anulação, o que contrariaria as regras de negócio da <a href="../gold/#regras-de-negocio">Camada Gold</a>.</p>
+<p><strong>Como executar:</strong> pela DAG, na tarefa <code>testes_gold</code>, ou direto no contêiner:</p>
+<pre><code class="language-bash">docker compose -f compose.pipeline.yml exec airflow python /opt/airflow/pipeline/08_testes_gold.py
+</code></pre>
+<p>O fim do log mostra os 4 indicadores de cada ano, a tabela com todos os testes e o resumo
+(<code>59 testes: X OK, Y falharam, Z aviso(s)</code>).</p>
+<p><strong>Resultado no Azure (28/11/2026):</strong> com a Gold carregada pelo <code>06</code> e pelo <code>07</code> em 27/11, <strong>59 testes, 58 OK, 0 falharam e 1
+aviso</strong>, o mesmo resultado do Databricks. O aviso é o empenho com anulações maiores que o valor original, que já vem assim do
+portal.</p>
+<p><img alt="Resultado do 08_testes_gold no Azure" src="../img/azure/testes_gold_azure.png" /></p>
+<h3 id="teste-com-update-no-neon-scd-tipo-2-e-carga-incremental">Teste com UPDATE no Neon (SCD tipo 2 e carga incremental)<a class="headerlink" href="#teste-com-update-no-neon-scd-tipo-2-e-carga-incremental" title="Permanent link">&para;</a></h3>
+<p>Em 28/11/2026, a data de coleta de Treviso foi alterada na origem e o pipeline rodou do <code>03</code> ao <code>08</code>:</p>
+<pre><code class="language-sql">UPDATE origem.municipio SET data_coleta = current_date WHERE ibge = '4218350';
+</code></pre>
+<p>A Landing leu só a linha alterada (<code>municipio</code>, 1 linha), e a <code>dim_municipio</code> passou a ter duas versões de Treviso
+(horários em UTC):</p>
+<table>
+<thead>
+<tr>
+<th><code>sk_municipio</code></th>
+<th><code>data_coleta</code></th>
+<th><code>data_inicio</code></th>
+<th><code>data_fim</code></th>
+<th><code>registro_atual</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10</td>
+<td>2026-11-24</td>
+<td>1900-01-01 00:00</td>
+<td>2026-11-28 22:54</td>
+<td>falso</td>
+</tr>
+<tr>
+<td>13</td>
+<td>2026-11-28</td>
+<td>2026-11-28 22:54</td>
+<td>9999-12-31 00:00</td>
+<td>verdadeiro</td>
+</tr>
+</tbody>
+</table>
+<p>A versão antiga foi fechada no momento da alteração na origem, e a nova vale a partir dele. Os testes da Gold rodaram
+no fim e passaram: 59 testes, 58 OK, 0 falharam e 1 aviso. Esse é o mesmo roteiro da demonstração da carga incremental
+(issue #68).</p>
+<p>Para conferir as versões de um município no lake:</p>
+<pre><code class="language-bash">docker compose -f compose.pipeline.yml exec airflow python -c &quot;import sys; sys.path.insert(0, '/opt/airflow/pipeline'); from comum import criar_spark, ler, mostrar; s = criar_spark('consulta'); mostrar(ler(s, 'gold', 'dim_municipio').where(\&quot;ibge = '4218350'\&quot;).orderBy('data_inicio'))&quot;
+</code></pre></div>
+            </div>
+        </div>
+
+        <footer class="col-md-12">
+            <hr>
+            <p>Documentation built with <a href="https://www.mkdocs.org/">MkDocs</a>.</p>
+        </footer>
+        <script src="../js/bootstrap.bundle.min.js"></script>
+        <script>
+            var base_url = "..",
+                shortcuts = {"help": 191, "next": 78, "previous": 80, "search": 83};
+        </script>
+        <script src="../js/base.js"></script>
+        <script src="../search/main.js"></script>
+
+        <div class="modal" id="mkdocs_search_modal" tabindex="-1" role="dialog" aria-labelledby="searchModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="searchModalLabel">Search</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>From here you can search these documents. Enter your search terms below.</p>
+                <form>
+                    <div class="form-group">
+                        <input type="search" class="form-control" placeholder="Search..." id="mkdocs-search-query" title="Type search term here">
+                    </div>
+                </form>
+                <div id="mkdocs-search-results" data-no-results-text="No results found"></div>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div><div class="modal" id="mkdocs_keyboard_modal" tabindex="-1" role="dialog" aria-labelledby="keyboardModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="keyboardModalLabel">Keyboard Shortcuts</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th style="width: 20%;">Keys</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="help shortcut"><kbd>?</kbd></td>
+                    <td>Open this help</td>
+                  </tr>
+                  <tr>
+                    <td class="next shortcut"><kbd>n</kbd></td>
+                    <td>Next page</td>
+                  </tr>
+                  <tr>
+                    <td class="prev shortcut"><kbd>p</kbd></td>
+                    <td>Previous page</td>
+                  </tr>
+                  <tr>
+                    <td class="search shortcut"><kbd>s</kbd></td>
+                    <td>Search</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div>
+
+    </body>
+</html>

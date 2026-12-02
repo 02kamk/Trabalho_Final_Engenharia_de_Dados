@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        
+        
+        <link rel="canonical" href="https://02kamk.github.io/Trabalho_Final_Engenharia_de_Dados/gold/">
+        <link rel="shortcut icon" href="../img/favicon.ico">
+        <title>Camada Gold - Despesas públicas da AMREC</title>
+        <link href="../css/bootstrap.min.css" rel="stylesheet">
+        <link href="../css/fontawesome.min.css" rel="stylesheet">
+        <link href="../css/brands.min.css" rel="stylesheet">
+        <link href="../css/solid.min.css" rel="stylesheet">
+        <link href="../css/v4-font-face.min.css" rel="stylesheet">
+        <link href="../css/base.css" rel="stylesheet">
+        <link id="hljs-light" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" >
+        <link id="hljs-dark" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github-dark.min.css" disabled>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script>hljs.highlightAll();</script> 
+    </head>
+
+    <body>
+        <div class="navbar fixed-top navbar-expand-lg navbar-dark bg-primary">
+            <div class="container">
+                <a class="navbar-brand" href="..">Despesas públicas da AMREC</a>
+                <!-- Expander button -->
+                <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar-collapse" aria-controls="navbar-collapse" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <!-- Expanded navigation -->
+                <div id="navbar-collapse" class="navbar-collapse collapse">
+                        <!-- Main navigation -->
+                        <ul class="nav navbar-nav">
+                            <li class="nav-item">
+                                <a href=".." class="nav-link">Projeto</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../arquitetura/" class="nav-link">Arquitetura</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../coleta-amrec/" class="nav-link">Coleta da AMREC</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../fontes/" class="nav-link">Fontes e inventário</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../modelo/" class="nav-link">Modelo de dados</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../modelagem/" class="nav-link">Modelo anterior</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../banco/" class="nav-link">Banco de origem</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../azure/" class="nav-link">Pipeline no Azure com Airflow</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../databricks/" class="nav-link">Lakehouse no Databricks (anterior)</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="./" class="nav-link active" aria-current="page">Camada Gold</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../dashboard/" class="nav-link">Dashboard</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../minio/" class="nav-link">MVP local (MinIO e Airflow)</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../validacao/" class="nav-link">Validação</a>
+                            </li>
+                        </ul>
+
+                    <ul class="nav navbar-nav ms-md-auto">
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" data-bs-toggle="modal" data-bs-target="#mkdocs_search_modal">
+                                <i class="fa fa-search"></i> Search
+                            </a>
+                        </li>
+                            <li class="nav-item">
+                                <a rel="prev" href="../databricks/" class="nav-link">
+                                    <i class="fa fa-arrow-left"></i> Previous
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a rel="next" href="../dashboard/" class="nav-link">
+                                    Next <i class="fa fa-arrow-right"></i>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="https://github.com/02kamk/Trabalho_Final_Engenharia_de_Dados/edit/master/docs/gold.md" class="nav-link"><i class="fa-brands fa-github"></i> Edit on GitHub</a>
+                            </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="row">
+                    <div class="col-md-3"><div class="navbar-expand-md bs-sidebar hidden-print affix" role="complementary">
+    <div class="navbar-header">
+        <button type="button" class="navbar-toggler collapsed" data-bs-toggle="collapse" data-bs-target="#toc-collapse" title="Table of Contents">
+            <span class="fa fa-angle-down"></span>
+        </button>
+    </div>
+
+    
+    <div id="toc-collapse" class="navbar-collapse collapse card bg-body-tertiary">
+        <ul class="nav flex-column">
+            
+            <li class="nav-item" data-bs-level="1"><a href="#camada-gold" class="nav-link">Camada Gold</a>
+              <ul class="nav flex-column">
+            <li class="nav-item" data-bs-level="2"><a href="#modelo-dimensional" class="nav-link">Modelo dimensional</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#dimensoes-com-scd-tipo-2" class="nav-link">Dimensões com SCD tipo 2</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#carga-incremental-do-fato" class="nav-link">Carga incremental do fato</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#regras-de-negocio" class="nav-link">Regras de negócio</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#indicadores" class="nav-link">Indicadores</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#avisos-para-o-dashboard" class="nav-link">Avisos para o dashboard</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#como-rodar" class="nav-link">Como rodar</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#testes" class="nav-link">Testes</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#resultados-no-databricks" class="nav-link">Resultados no Databricks</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+              </ul>
+            </li>
+        </ul>
+    </div>
+</div></div>
+                    <div class="col-md-9" role="main">
+
+<h1 id="camada-gold">Camada Gold<a class="headerlink" href="#camada-gold" title="Permanent link">&para;</a></h1>
+<blockquote>
+<p>Issues <a href="https://github.com/02kamk/Trabalho_Final_Engenharia_de_Dados/issues/16">#16</a> (modelagem dimensional),
+<a href="https://github.com/02kamk/Trabalho_Final_Engenharia_de_Dados/issues/17">#17</a> (dimensões SCD tipo 2) e
+<a href="https://github.com/02kamk/Trabalho_Final_Engenharia_de_Dados/issues/18">#18</a> (carga incremental dos fatos).
+As fórmulas dos indicadores atendem à <a href="https://github.com/02kamk/Trabalho_Final_Engenharia_de_Dados/issues/20">#20</a>.</p>
+</blockquote>
+<p>A Gold fica no schema <code>workspace.amrec_gold</code> e é gerada por dois notebooks, que rodam depois da Silver:</p>
+<table>
+<thead>
+<tr>
+<th>Ordem</th>
+<th>Notebook</th>
+<th>O que faz</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>databricks/06_gold_dimensoes.py</code></td>
+<td>Dimensões (SCD tipo 2) e <code>dim_data</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>databricks/07_gold_fatos.py</code></td>
+<td><code>fato_empenho</code> (incremental), <code>fato_populacao</code> e as tabelas do dashboard</td>
+</tr>
+</tbody>
+</table>
+<p>Os dois leem arquivos de referência do Volume <code>/Volumes/workspace/amrec/referencia/</code>, que são cópias de
+<code>databricks/referencia/</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Arquivo</th>
+<th>Conteúdo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>populacao_municipio.csv</code></td>
+<td>População do IBGE por município e ano (<code>ibge, ano, populacao, fonte</code>)</td>
+</tr>
+<tr>
+<td><code>elemento_grupo.csv</code></td>
+<td>Grupo de natureza de despesa de cada elemento, gerado por <code>scripts/elemento_grupo.py</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="modelo-dimensional">Modelo dimensional<a class="headerlink" href="#modelo-dimensional" title="Permanent link">&para;</a></h2>
+<p>O modelo é uma estrela centrada no empenho. Os indicadores do grupo são todos sobre o valor empenhado, por
+isso liquidação, pagamento, retenção, documento fiscal, item, diária e extraorçamentário ficam fora da Gold
+por enquanto.</p>
+<pre><code class="language-text">                      dim_data
+                  (sk_data = yyyymmdd)
+                          │
+   dim_municipio ──── fato_empenho ──── dim_funcao
+   (SCD2, ibge)      (1 linha por      (SCD2, codigo; área)
+         │            empenho)
+         │                │
+   fato_populacao   dim_elemento_despesa
+ (município × ano)  (SCD2, codigo; grupo)
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Tabela</th>
+<th>Grão</th>
+<th>Chaves e colunas</th>
+<th>Carga</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fato_empenho</code></td>
+<td>um empenho</td>
+<td><code>id_empenho</code>, <code>sk_data</code>, <code>sk_municipio</code>, <code>sk_funcao</code>, <code>sk_elemento</code>, <code>ano</code>, <code>entidade</code>, <code>numero</code>, <code>elemento_inferido</code>, <code>valor_original</code>, <code>valor_anulado</code>, <code>valor_empenhado</code>, <code>_processado_gold_em</code></td>
+<td>incremental (MERGE por <code>id_empenho</code>)</td>
+</tr>
+<tr>
+<td><code>fato_populacao</code></td>
+<td>município × ano</td>
+<td><code>sk_municipio</code>, <code>ano</code>, <code>populacao</code>, <code>fonte</code></td>
+<td>recriada do CSV</td>
+</tr>
+<tr>
+<td><code>dim_municipio</code></td>
+<td>versão de um município</td>
+<td><code>sk_municipio</code>, <code>ibge</code>, <code>nome</code>, <code>fonte</code>, <code>data_coleta</code> + colunas SCD2</td>
+<td>SCD tipo 2</td>
+</tr>
+<tr>
+<td><code>dim_funcao</code></td>
+<td>versão de uma função</td>
+<td><code>sk_funcao</code>, <code>codigo</code>, <code>nome</code>, <code>area</code> + colunas SCD2</td>
+<td>SCD tipo 2</td>
+</tr>
+<tr>
+<td><code>dim_elemento_despesa</code></td>
+<td>versão de um elemento</td>
+<td><code>sk_elemento</code>, <code>codigo</code>, <code>nome</code>, <code>grupo_despesa</code> + colunas SCD2</td>
+<td>SCD tipo 2</td>
+</tr>
+<tr>
+<td><code>dim_data</code></td>
+<td>dia (2023 a 2026)</td>
+<td><code>sk_data</code>, <code>data</code>, <code>ano</code>, <code>trimestre</code>, <code>mes</code>, <code>ano_mes</code></td>
+<td>recriada</td>
+</tr>
+<tr>
+<td><code>agg_empenhado_municipio_ano</code></td>
+<td>município × ano</td>
+<td><code>populacao</code>, <code>empenhos</code>, <code>empenhado_total</code>, <code>_pessoal</code>, <code>_custeio</code>, <code>_investimento</code>, <code>_outros_grupos</code>, <code>_com_funcao</code>, <code>_saude</code></td>
+<td>recriada</td>
+</tr>
+<tr>
+<td><code>agg_empenhado_area</code></td>
+<td>município × ano × área</td>
+<td><code>area</code>, <code>empenhado</code>, <code>populacao</code></td>
+<td>recriada</td>
+</tr>
+</tbody>
+</table>
+<p>As duas tabelas <code>agg_</code> existem para o dashboard. Nelas a população aparece <strong>uma vez por município e ano</strong>
+(ou por município, ano e área). Se ela fosse repetida em cada empenho, a soma no dashboard multiplicaria a
+população e o valor por habitante sairia errado.</p>
+<h2 id="dimensoes-com-scd-tipo-2">Dimensões com SCD tipo 2<a class="headerlink" href="#dimensoes-com-scd-tipo-2" title="Permanent link">&para;</a></h2>
+<p>Cada dimensão tem as colunas:</p>
+<table>
+<thead>
+<tr>
+<th>Coluna</th>
+<th>Significado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sk_*</code></td>
+<td>Chave substituta (coluna de identidade do Delta, <code>GENERATED BY DEFAULT</code>)</td>
+</tr>
+<tr>
+<td><code>data_inicio</code></td>
+<td>Início da validade da versão. A primeira versão de cada chave vale desde 1900-01-01, para que empenhos anteriores à primeira carga encontrem uma versão</td>
+</tr>
+<tr>
+<td><code>data_fim</code></td>
+<td>Fim da validade. A versão atual tem 9999-12-31</td>
+</tr>
+<tr>
+<td><code>registro_atual</code></td>
+<td>Verdadeiro só na versão atual</td>
+</tr>
+<tr>
+<td><code>hash_atributos</code></td>
+<td>SHA-256 dos atributos rastreados, usado para detectar mudança</td>
+</tr>
+</tbody>
+</table>
+<p>A cada execução, o <code>06</code> compara a Silver com a versão atual de cada chave (as dimensões têm 12, 28 e 50
+linhas, então a comparação é feita sobre a Silver inteira). Quando o hash muda, um único <code>MERGE</code> do Delta:</p>
+<ol>
+<li>fecha a versão atual (<code>data_fim</code> = <code>atualizado_em</code> da origem, <code>registro_atual</code> = falso);</li>
+<li>insere a nova versão, com <code>data_inicio</code> = <code>atualizado_em</code> da origem.</li>
+</ol>
+<p>Isso segue o padrão de <em>staged updates</em> do Delta Lake: as linhas alteradas entram duas vezes no MERGE, uma
+com a chave (para fechar a versão antiga) e outra com a chave nula (para não casar com nada e ser inserida).</p>
+<p><strong>Membro desconhecido:</strong> <code>dim_funcao</code> e <code>dim_elemento_despesa</code> têm a linha <code>sk = -1</code>. Ela é usada pelos
+empenhos sem função (todo o Atende.net) ou sem elemento.</p>
+<p>O fato aponta para a versão da dimensão <strong>válida na data de emissão do empenho</strong>.</p>
+<p>O fim do <code>06</code> confere que cada chave tem exatamente uma versão atual e que as versões de uma chave não se
+sobrepõem no tempo; se não, a execução para com erro.</p>
+<h2 id="carga-incremental-do-fato">Carga incremental do fato<a class="headerlink" href="#carga-incremental-do-fato" title="Permanent link">&para;</a></h2>
+<p>Um empenho precisa ser recalculado quando ele mesmo muda ou quando recebe uma anulação. A tabela
+<code>workspace.amrec.controle_gold</code> guarda, para cada tabela da Silver lida, o maior <code>_processado_silver_em</code> já
+aplicado (o <em>watermark</em>):</p>
+<table>
+<thead>
+<tr>
+<th>Coluna</th>
+<th>Significado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tabela_gold</code></td>
+<td><code>fato_empenho</code></td>
+</tr>
+<tr>
+<td><code>tabela_silver</code></td>
+<td><code>empenho</code> ou <code>anulacao_empenho</code></td>
+</tr>
+<tr>
+<td><code>execucao_gold</code></td>
+<td>Identificador da execução (UTC)</td>
+</tr>
+<tr>
+<td><code>watermark</code></td>
+<td>Maior <code>_processado_silver_em</code> lido</td>
+</tr>
+<tr>
+<td><code>linhas_lidas</code></td>
+<td>Linhas da Silver lidas nesta execução</td>
+</tr>
+<tr>
+<td><code>processado_em</code></td>
+<td>Momento da gravação</td>
+</tr>
+</tbody>
+</table>
+<p>A cada execução, o <code>07</code>:</p>
+<ol>
+<li>lê as linhas de <code>empenho</code> e <code>anulacao_empenho</code> com <code>_processado_silver_em</code> maior que o watermark (todas, na
+   primeira execução);</li>
+<li>junta os <code>id_empenho</code> afetados e recalcula só esses empenhos, somando todas as anulações de cada um;</li>
+<li>faz <code>MERGE</code> no <code>fato_empenho</code> por <code>id_empenho</code>;</li>
+<li>grava o novo watermark em <code>controle_gold</code>. O controle só é gravado depois do MERGE: se algo falhar antes,
+   a próxima execução relê as mesmas linhas.</li>
+</ol>
+<p>As tabelas <code>fato_populacao</code>, <code>agg_empenhado_municipio_ano</code> e <code>agg_empenhado_area</code> são pequenas e são recriadas
+a cada execução a partir do fato inteiro.</p>
+<p>O fim do <code>07</code> confere que o fato tem o mesmo número de empenhos e o mesmo valor original da Silver, que nenhum
+empenho ficou sem município, que as tabelas <code>agg_</code> somam o mesmo empenhado que o fato e que todo município e
+ano tem população. Se algo não bater, a execução para com erro.</p>
+<h2 id="regras-de-negocio">Regras de negócio<a class="headerlink" href="#regras-de-negocio" title="Permanent link">&para;</a></h2>
+<h3 id="empenhado">Empenhado<a class="headerlink" href="#empenhado" title="Permanent link">&para;</a></h3>
+<p><strong>Empenhado = valor original do empenho − soma das anulações</strong> (<code>anulacao_empenho</code>). As anulações só são
+publicadas pelos municípios que usam o Betha; no Atende.net o empenhado é o valor original.</p>
+<h3 id="grupo-de-despesa-pessoal-custeio-e-investimento">Grupo de despesa (pessoal, custeio e investimento)<a class="headerlink" href="#grupo-de-despesa-pessoal-custeio-e-investimento" title="Permanent link">&para;</a></h3>
+<p>A origem guarda só o elemento de despesa (2 dígitos). O grupo de natureza de despesa é o 2º dígito do
+<code>mascaraElemento</code> do Betha, que o tratamento descartou. Por isso a Gold usa um mapeamento elemento → grupo,
+gerado por <code>scripts/elemento_grupo.py</code> a partir dos brutos do Betha (<code>dados/brutos/amrec/*/execucao_detalhada.jsonl</code>):
+para cada elemento, o script escolhe o grupo que concentra mais valor empenhado e marca como <code>ambiguo</code> o elemento
+em que esse grupo cobre menos de 95% dos empenhos ou do valor.</p>
+<table>
+<thead>
+<tr>
+<th>Grupo</th>
+<th>Rótulo na Gold</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 — Pessoal e encargos sociais</td>
+<td>Pessoal</td>
+</tr>
+<tr>
+<td>3 — Outras despesas correntes</td>
+<td>Custeio</td>
+</tr>
+<tr>
+<td>4 — Investimentos</td>
+<td>Investimento</td>
+</tr>
+<tr>
+<td>2 (juros), 5 (inversões), 6 (amortização) e sem elemento</td>
+<td>Outros</td>
+</tr>
+</tbody>
+</table>
+<div class="admonition warning">
+<p class="admonition-title">Mapeamento provisório</p>
+<p>O <code>elemento_grupo.csv</code> versionado é provisório: foi montado pela Portaria Interministerial 163/2001 e
+contém só os elementos inequívocos. Elementos como 41, 42, 70, 91 e 92 ficam em "Outros" até que o
+arquivo seja gerado com <code>python scripts/elemento_grupo.py</code> por quem tem os brutos do Betha.</p>
+</div>
+<h3 id="area">Área<a class="headerlink" href="#area" title="Permanent link">&para;</a></h3>
+<p>A área vem do código nacional da função (Portaria MOG 42/1999):</p>
+<table>
+<thead>
+<tr>
+<th>Função</th>
+<th>Área</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10</td>
+<td>Saúde</td>
+</tr>
+<tr>
+<td>12</td>
+<td>Educação</td>
+</tr>
+<tr>
+<td>15</td>
+<td>Urbanismo</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Administração</td>
+</tr>
+<tr>
+<td>demais</td>
+<td>Outras</td>
+</tr>
+<tr>
+<td>sem função</td>
+<td>Não informada</td>
+</tr>
+</tbody>
+</table>
+<p>O Atende.net (Treviso, 4218350, e Morro da Fumaça, 4211207) não publica a função, então todos os empenhos
+desses municípios ficam em "Não informada".</p>
+<h3 id="populacao">População<a class="headerlink" href="#populacao" title="Permanent link">&para;</a></h3>
+<p>A população vem do IBGE (SIDRA, tabela 6579, estimativas de 2024 a 2026). O IBGE não publicou estimativa para
+2023, então 2023 usa o Censo 2022. É um dado externo pequeno (48 linhas); por isso entra direto na Gold, sem
+passar pelo banco de origem.</p>
+<h2 id="indicadores">Indicadores<a class="headerlink" href="#indicadores" title="Permanent link">&para;</a></h2>
+<p>Todos usam <code>agg_empenhado_municipio_ano</code>, filtrada pelo ano escolhido (padrão: 2025, porque 2026 é parcial).</p>
+<table>
+<thead>
+<tr>
+<th>Indicador</th>
+<th>Fórmula</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Total empenhado</td>
+<td><code>SUM(empenhado_total)</code></td>
+</tr>
+<tr>
+<td>Empenhado por habitante</td>
+<td><code>SUM(empenhado_total) / SUM(populacao)</code></td>
+</tr>
+<tr>
+<td>% do empenhado com pessoal</td>
+<td><code>SUM(empenhado_pessoal) / SUM(empenhado_total)</code></td>
+</tr>
+<tr>
+<td>% do empenhado com saúde</td>
+<td><code>SUM(empenhado_saude) / SUM(empenhado_com_funcao)</code></td>
+</tr>
+</tbody>
+</table>
+<p>O % com saúde usa como denominador só o empenhado dos municípios que informam a função; senão, Treviso e
+Morro da Fumaça entrariam no total e reduziriam o percentual.</p>
+<pre><code class="language-sql">SELECT SUM(empenhado_total)                              AS total_empenhado,
+       SUM(empenhado_total) / SUM(populacao)             AS empenhado_por_habitante,
+       SUM(empenhado_pessoal) / SUM(empenhado_total)     AS pct_pessoal,
+       SUM(empenhado_saude) / SUM(empenhado_com_funcao)  AS pct_saude
+FROM workspace.amrec_gold.agg_empenhado_municipio_ano
+WHERE ano = 2025;
+</code></pre>
+<h3 id="graficos">Gráficos<a class="headerlink" href="#graficos" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Gráfico</th>
+<th>Tabela</th>
+<th>Como montar</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Empenhado por município em pessoal, custeio e investimento</td>
+<td><code>agg_empenhado_municipio_ano</code></td>
+<td>Barras empilhadas por <code>municipio</code> com <code>empenhado_pessoal</code>, <code>empenhado_custeio</code>, <code>empenhado_investimento</code> e <code>empenhado_outros_grupos</code>; total = <code>empenhado_total</code></td>
+</tr>
+<tr>
+<td>Gasto por habitante por área</td>
+<td><code>agg_empenhado_area</code></td>
+<td><code>SUM(empenhado) / SUM(populacao)</code> por <code>area</code>, com filtro de área; excluir <code>area = 'Não informada'</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="avisos-para-o-dashboard">Avisos para o dashboard<a class="headerlink" href="#avisos-para-o-dashboard" title="Permanent link">&para;</a></h2>
+<ul>
+<li>As anulações só existem no Betha; no Atende.net o empenhado é o valor original.</li>
+<li>Treviso e Morro da Fumaça não informam a função: ficam fora do % com saúde e do gráfico por área.</li>
+<li>2026 é parcial (coleta de 16 e 17/11/2026).</li>
+<li>Exclusões na origem não se propagam pelo pipeline (limitação de todas as camadas).</li>
+</ul>
+<h2 id="como-rodar">Como rodar<a class="headerlink" href="#como-rodar" title="Permanent link">&para;</a></h2>
+<ol>
+<li>
+<p>Criar o Volume de referência e enviar os dois CSVs de <code>databricks/referencia/</code> (Catalog → Upload to this volume):</p>
+<p><code>sql
+CREATE VOLUME IF NOT EXISTS workspace.amrec.referencia;</code></p>
+</li>
+<li>
+<p>Garantir a Silver em dia (<code>03_landing_incremental</code> → <code>04_bronze</code> → <code>05_silver</code>).</p>
+</li>
+<li>Rodar <code>06_gold_dimensoes</code> e depois <code>07_gold_fatos</code>.</li>
+</ol>
+<h2 id="testes">Testes<a class="headerlink" href="#testes" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Issue</th>
+<th>Alteração na origem (Neon)</th>
+<th>Resultado esperado depois de rodar 03 → 07</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>#17</td>
+<td><code>UPDATE origem.municipio SET data_coleta = current_date WHERE ibge = '4218350';</code></td>
+<td><code>dim_municipio</code> com duas versões de Treviso: a antiga fechada e a nova com <code>registro_atual</code> verdadeiro</td>
+</tr>
+<tr>
+<td>#18</td>
+<td><code>UPDATE origem.empenho SET historico = historico \|\| ' ' WHERE id_empenho = 1;</code></td>
+<td>"1 empenho(s) recalculado(s)" no <code>07</code> e uma nova linha por tabela da Silver em <code>controle_gold</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="resultados-no-databricks">Resultados no Databricks<a class="headerlink" href="#resultados-no-databricks" title="Permanent link">&para;</a></h2>
+<p>Primeira execução no Databricks Free Edition (Serverless) em 24/11/2026, com o <code>elemento_grupo.csv</code> provisório.</p>
+<h3 id="carga-inicial">Carga inicial<a class="headerlink" href="#carga-inicial" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Tabela</th>
+<th>Resultado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>dim_municipio</code></td>
+<td>12 municípios</td>
+</tr>
+<tr>
+<td><code>dim_funcao</code></td>
+<td>28 funções + membro −1</td>
+</tr>
+<tr>
+<td><code>dim_elemento_despesa</code></td>
+<td>50 elementos + membro −1 (Custeio 16, Investimento 2, Pessoal 9, Outros 24)</td>
+</tr>
+<tr>
+<td><code>fato_empenho</code></td>
+<td>458.797 empenhos, empenhado total R$ 11.488.211.116,97 (2023 a 2026)</td>
+</tr>
+</tbody>
+</table>
+<p>As conferências do <code>07</code> passaram: o fato tem o mesmo número de empenhos e o mesmo valor da Silver. Do valor
+empenhado, 6,1% está sem função (Treviso e Morro da Fumaça, do Atende.net) e 0,1% está sem elemento.</p>
+<p><img alt="Conferência do 07 na carga inicial" src="../img/gold/carga_inicial_conferencia.png" /></p>
+<h3 id="indicadores-de-2025">Indicadores de 2025<a class="headerlink" href="#indicadores-de-2025" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Indicador</th>
+<th>Valor</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Total empenhado</td>
+<td>R$ 2.906.831.009,20</td>
+</tr>
+<tr>
+<td>Empenhado por habitante</td>
+<td>R$ 6.134,51</td>
+</tr>
+<tr>
+<td>% do empenhado com pessoal</td>
+<td>40,9%</td>
+</tr>
+<tr>
+<td>% do empenhado com saúde</td>
+<td>22,1%</td>
+</tr>
+</tbody>
+</table>
+<p>O % com pessoal tende a subir quando o <code>elemento_grupo.csv</code> definitivo for gerado, porque hoje elementos
+ambíguos (como 91 e 92) ficam em "Outros".</p>
+<p><img alt="Indicadores de 2025" src="../img/gold/kpis_2025.png" /></p>
+<h3 id="teste-da-17-historico-scd-tipo-2">Teste da #17: histórico SCD tipo 2<a class="headerlink" href="#teste-da-17-historico-scd-tipo-2" title="Permanent link">&para;</a></h3>
+<p>Depois do <code>UPDATE</code> em <code>origem.municipio</code> (Treviso) e de rodar 03 → 07, a <code>dim_municipio</code> passou a ter duas
+versões de Treviso. A antiga (<code>sk</code> 10, coleta de 16/11) foi fechada no momento da alteração na origem
+(<code>registro_atual</code> falso). A nova (<code>sk</code> 15, coleta de 24/11) vale a partir desse momento até 9999-12-31. Os
+horários estão em UTC. O <code>sk</code> novo não é 13 porque a coluna de identidade do Delta não garante números seguidos.</p>
+<pre><code class="language-sql">SELECT sk_municipio, ibge, nome, data_coleta, data_inicio, data_fim, registro_atual
+FROM workspace.amrec_gold.dim_municipio
+WHERE ibge = '4218350'
+ORDER BY data_inicio;
+</code></pre>
+<p><img alt="Duas versões de Treviso na dim_municipio" src="../img/gold/teste_17_scd2_treviso.png" /></p>
+<h3 id="teste-da-18-carga-incremental-do-fato">Teste da #18: carga incremental do fato<a class="headerlink" href="#teste-da-18-carga-incremental-do-fato" title="Permanent link">&para;</a></h3>
+<p>Depois do <code>UPDATE</code> em <code>origem.empenho</code> (id 1) e de rodar 03 → 07, o <code>07</code> leu só o empenho alterado. A
+<code>controle_gold</code> mostra as duas execuções:</p>
+<table>
+<thead>
+<tr>
+<th>Execução</th>
+<th>Tabela da Silver</th>
+<th>Linhas lidas</th>
+<th>Watermark</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Carga inicial</td>
+<td><code>empenho</code></td>
+<td>458.797</td>
+<td>2026-11-21 15:42</td>
+</tr>
+<tr>
+<td>Carga inicial</td>
+<td><code>anulacao_empenho</code></td>
+<td>47.020</td>
+<td>2026-11-21 15:18</td>
+</tr>
+<tr>
+<td>Após o teste</td>
+<td><code>empenho</code></td>
+<td>1</td>
+<td>2026-11-24 12:02 (avançou)</td>
+</tr>
+<tr>
+<td>Após o teste</td>
+<td><code>anulacao_empenho</code></td>
+<td>0</td>
+<td>2026-11-21 15:18 (sem mudança)</td>
+</tr>
+</tbody>
+</table>
+<p>O fato continuou com 458.797 empenhos e o mesmo valor total: o empenho foi atualizado pelo <code>MERGE</code>, sem
+duplicar.</p>
+<pre><code class="language-sql">SELECT * FROM workspace.amrec.controle_gold ORDER BY processado_em DESC;
+</code></pre>
+<p><img alt="Duas execuções na controle_gold" src="../img/gold/teste_18_controle_gold.png" /></p></div>
+            </div>
+        </div>
+
+        <footer class="col-md-12">
+            <hr>
+            <p>Documentation built with <a href="https://www.mkdocs.org/">MkDocs</a>.</p>
+        </footer>
+        <script src="../js/bootstrap.bundle.min.js"></script>
+        <script>
+            var base_url = "..",
+                shortcuts = {"help": 191, "next": 78, "previous": 80, "search": 83};
+        </script>
+        <script src="../js/base.js"></script>
+        <script src="../search/main.js"></script>
+
+        <div class="modal" id="mkdocs_search_modal" tabindex="-1" role="dialog" aria-labelledby="searchModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="searchModalLabel">Search</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>From here you can search these documents. Enter your search terms below.</p>
+                <form>
+                    <div class="form-group">
+                        <input type="search" class="form-control" placeholder="Search..." id="mkdocs-search-query" title="Type search term here">
+                    </div>
+                </form>
+                <div id="mkdocs-search-results" data-no-results-text="No results found"></div>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div><div class="modal" id="mkdocs_keyboard_modal" tabindex="-1" role="dialog" aria-labelledby="keyboardModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="keyboardModalLabel">Keyboard Shortcuts</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th style="width: 20%;">Keys</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="help shortcut"><kbd>?</kbd></td>
+                    <td>Open this help</td>
+                  </tr>
+                  <tr>
+                    <td class="next shortcut"><kbd>n</kbd></td>
+                    <td>Next page</td>
+                  </tr>
+                  <tr>
+                    <td class="prev shortcut"><kbd>p</kbd></td>
+                    <td>Previous page</td>
+                  </tr>
+                  <tr>
+                    <td class="search shortcut"><kbd>s</kbd></td>
+                    <td>Search</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div>
+
+    </body>
+</html>

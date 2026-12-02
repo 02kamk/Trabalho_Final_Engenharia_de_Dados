@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        
+        
+        <link rel="canonical" href="https://02kamk.github.io/Trabalho_Final_Engenharia_de_Dados/fontes/">
+        <link rel="shortcut icon" href="../img/favicon.ico">
+        <title>Fontes e inventário - Despesas públicas da AMREC</title>
+        <link href="../css/bootstrap.min.css" rel="stylesheet">
+        <link href="../css/fontawesome.min.css" rel="stylesheet">
+        <link href="../css/brands.min.css" rel="stylesheet">
+        <link href="../css/solid.min.css" rel="stylesheet">
+        <link href="../css/v4-font-face.min.css" rel="stylesheet">
+        <link href="../css/base.css" rel="stylesheet">
+        <link id="hljs-light" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" >
+        <link id="hljs-dark" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github-dark.min.css" disabled>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script>hljs.highlightAll();</script> 
+    </head>
+
+    <body>
+        <div class="navbar fixed-top navbar-expand-lg navbar-dark bg-primary">
+            <div class="container">
+                <a class="navbar-brand" href="..">Despesas públicas da AMREC</a>
+                <!-- Expander button -->
+                <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar-collapse" aria-controls="navbar-collapse" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <!-- Expanded navigation -->
+                <div id="navbar-collapse" class="navbar-collapse collapse">
+                        <!-- Main navigation -->
+                        <ul class="nav navbar-nav">
+                            <li class="nav-item">
+                                <a href=".." class="nav-link">Projeto</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../arquitetura/" class="nav-link">Arquitetura</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../coleta-amrec/" class="nav-link">Coleta da AMREC</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="./" class="nav-link active" aria-current="page">Fontes e inventário</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../modelo/" class="nav-link">Modelo de dados</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../modelagem/" class="nav-link">Modelo anterior</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../banco/" class="nav-link">Banco de origem</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../azure/" class="nav-link">Pipeline no Azure com Airflow</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../databricks/" class="nav-link">Lakehouse no Databricks (anterior)</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../gold/" class="nav-link">Camada Gold</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../dashboard/" class="nav-link">Dashboard</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../minio/" class="nav-link">MVP local (MinIO e Airflow)</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../validacao/" class="nav-link">Validação</a>
+                            </li>
+                        </ul>
+
+                    <ul class="nav navbar-nav ms-md-auto">
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" data-bs-toggle="modal" data-bs-target="#mkdocs_search_modal">
+                                <i class="fa fa-search"></i> Search
+                            </a>
+                        </li>
+                            <li class="nav-item">
+                                <a rel="prev" href="../coleta-amrec/" class="nav-link">
+                                    <i class="fa fa-arrow-left"></i> Previous
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a rel="next" href="../modelo/" class="nav-link">
+                                    Next <i class="fa fa-arrow-right"></i>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="https://github.com/02kamk/Trabalho_Final_Engenharia_de_Dados/edit/master/docs/fontes.md" class="nav-link"><i class="fa-brands fa-github"></i> Edit on GitHub</a>
+                            </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="row">
+                    <div class="col-md-3"><div class="navbar-expand-md bs-sidebar hidden-print affix" role="complementary">
+    <div class="navbar-header">
+        <button type="button" class="navbar-toggler collapsed" data-bs-toggle="collapse" data-bs-target="#toc-collapse" title="Table of Contents">
+            <span class="fa fa-angle-down"></span>
+        </button>
+    </div>
+
+    
+    <div id="toc-collapse" class="navbar-collapse collapse card bg-body-tertiary">
+        <ul class="nav flex-column">
+            
+            <li class="nav-item" data-bs-level="1"><a href="#fontes-e-inventario" class="nav-link">Fontes e inventário</a>
+              <ul class="nav flex-column">
+            <li class="nav-item" data-bs-level="2"><a href="#consultas-usadas" class="nav-link">Consultas usadas</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#consultas-descartadas" class="nav-link">Consultas descartadas</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#betha" class="nav-link">Betha</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#atendenet" class="nav-link">Atende.net</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#cpf-e-cnpj-na-origem" class="nav-link">CPF e CNPJ na origem</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#base-anterior" class="nav-link">Base anterior</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+              </ul>
+            </li>
+        </ul>
+    </div>
+</div></div>
+                    <div class="col-md-9" role="main">
+
+<h1 id="fontes-e-inventario">Fontes e inventário<a class="headerlink" href="#fontes-e-inventario" title="Permanent link">&para;</a></h1>
+<p>Inventário dos arquivos brutos da coleta da AMREC (12 municípios, 2023 a 2026), feita em 16 e 17/11/2026. Como os arquivos foram obtidos, e os problemas encontrados no caminho, estão em <a href="../coleta-amrec/">Coleta da AMREC</a>.</p>
+<p>Os arquivos ficam em <code>dados/brutos/amrec/&lt;ibge&gt;_&lt;município&gt;/</code>, fora do Git, porque contêm CPF e CNPJ de credores.</p>
+<h2 id="consultas-usadas">Consultas usadas<a class="headerlink" href="#consultas-usadas" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Fonte</th>
+<th>Consulta</th>
+<th>Arquivo</th>
+<th>Uso no modelo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Betha</td>
+<td>Execução detalhada de despesas</td>
+<td><code>execucao_detalhada.jsonl</code></td>
+<td>empenho, item, material, documento fiscal, anulação, liquidação, retenção, pagamento, credor, elemento, função</td>
+</tr>
+<tr>
+<td>Betha</td>
+<td>Diárias</td>
+<td><code>diarias.jsonl</code></td>
+<td>diária, credor</td>
+</tr>
+<tr>
+<td>Betha</td>
+<td>Receitas e despesas extraorçamentárias</td>
+<td><code>extraorcamentarias.jsonl</code></td>
+<td>pagamento extraorçamentário, credor</td>
+</tr>
+<tr>
+<td>Betha</td>
+<td>Despesas orçamentárias</td>
+<td><code>despesas_orcamentarias.jsonl</code></td>
+<td>não entra no modelo (dotação removida); usada só para conferência</td>
+</tr>
+<tr>
+<td>Atende.net</td>
+<td>Empenhos</td>
+<td><code>empenho_emitido_&lt;ano&gt;.csv</code></td>
+<td>empenho, credor, elemento</td>
+</tr>
+<tr>
+<td>Atende.net</td>
+<td>Liquidações</td>
+<td><code>liquidacao_&lt;ano&gt;.csv</code></td>
+<td>liquidação</td>
+</tr>
+<tr>
+<td>Atende.net</td>
+<td>Pagamentos</td>
+<td><code>pagamentos_&lt;ano&gt;.csv</code></td>
+<td>pagamento e retenção (tipo "Retenção")</td>
+</tr>
+<tr>
+<td>Atende.net</td>
+<td>Diárias</td>
+<td><code>diarias_&lt;ano&gt;.csv</code></td>
+<td>diária</td>
+</tr>
+<tr>
+<td>Atende.net</td>
+<td>Orçamento da despesa</td>
+<td><code>orcamento_despesa_&lt;ano&gt;.csv</code></td>
+<td>não entra no modelo; usada só para conferir os anos dos arquivos</td>
+</tr>
+</tbody>
+</table>
+<h2 id="consultas-descartadas">Consultas descartadas<a class="headerlink" href="#consultas-descartadas" title="Permanent link">&para;</a></h2>
+<table>
+<thead>
+<tr>
+<th>Consulta</th>
+<th>Motivo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Diárias e Viagens – Cargo (Betha)</td>
+<td>Repete a consulta de diárias: 11.277 de 11.416 registros em Criciúma</td>
+</tr>
+<tr>
+<td>Despesas com pessoal (Betha)</td>
+<td>Subconjunto da execução detalhada: 9.713 de 9.715 empenhos</td>
+</tr>
+<tr>
+<td>Movimentos extraorçamentários (Betha)</td>
+<td>São as retenções vistas pelo lado contábil: 62.510 de 62.513 apontam para uma liquidação</td>
+</tr>
+<tr>
+<td>Emendas parlamentares (Betha)</td>
+<td>40 registros em Criciúma; não há volume nem paralelo no Atende.net</td>
+</tr>
+<tr>
+<td>Ordens de Compra (Atende.net)</td>
+<td>Página publicada vazia</td>
+</tr>
+</tbody>
+</table>
+<h2 id="betha">Betha<a class="headerlink" href="#betha" title="Permanent link">&para;</a></h2>
+<p>Um registro por linha, com os campos do portal mais <code>_id</code> (ID do registro no portal), <code>_ano</code> (exercício), <code>_ibge</code> (código do município, texto) e <code>_consulta</code> (ID da consulta no portal). Há uma pasta por município e quatro arquivos por pasta, com o <code>manifesto.json</code> da coleta.</p>
+<h3 id="execucao-detalhada-de-despesas">Execução detalhada de despesas<a class="headerlink" href="#execucao-detalhada-de-despesas" title="Permanent link">&para;</a></h3>
+<p>389.612 empenhos. Granularidade: um registro por empenho, com as fases da despesa em listas internas.</p>
+<ul>
+<li><strong>Campos do empenho:</strong></li>
+<li>identificação: <code>numeroEmpenho</code>, <code>anoExercicio</code>, <code>dataEmpenho</code>, <code>nomeEntidade</code>, <code>tipoEmpenho</code>, <code>categoriaEmpenho</code>;</li>
+<li>valores: <code>valorEmpenhado</code>, <code>valorLiquidadoEmpenho</code>, <code>valorPagoEmpenho</code>, saldos e restos a pagar;</li>
+<li>classificação: <code>descricaoOrgao</code>, <code>descricaoUnidade</code>, <code>descricaoFuncao</code>, <code>descricaoSubfuncao</code>, <code>descricaoPrograma</code>, <code>descricaoProjetoAtividade</code>, <code>mascaraElemento</code>, <code>descricaoElemento</code>, <code>descricaoRecurso</code>;</li>
+<li>credor: <code>credor</code> (nome, CPF/CNPJ, natureza jurídica);</li>
+<li>outros: <code>historicoEmpenho</code>, <code>licitacao</code>, <code>contrato</code>, <code>convenio</code>, <code>dotacaoOrcamentaria</code>.</li>
+<li><strong>Chave candidata:</strong> (município, <code>_id</code>). O número do empenho não serve: dentro do mesmo município, entidade e ano, ele se repete 15.880 vezes em empenhos diferentes. Em Urussanga, a numeração recomeça por categoria de empenho.</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Lista interna</th>
+<th style="text-align: right;">Registros</th>
+<th>Campos</th>
+<th>Chave candidata</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>itens</code></td>
+<td style="text-align: right;">422.141</td>
+<td>descrição, unidade, quantidade, valor unitário, valor total</td>
+<td>(empenho, posição)</td>
+</tr>
+<tr>
+<td><code>documentosFiscais</code></td>
+<td style="text-align: right;">~441 mil vínculos, 364.868 documentos distintos</td>
+<td>emitente, tipo, número, data, valor, chave de autenticação</td>
+<td>documento: (CPF/CNPJ do emitente, tipo, número)</td>
+</tr>
+<tr>
+<td><code>anulacoes</code></td>
+<td style="text-align: right;">47.020</td>
+<td>data, tipo, motivo, valor</td>
+<td>(empenho, posição)</td>
+</tr>
+<tr>
+<td><code>liquidacoes</code></td>
+<td style="text-align: right;">452.133</td>
+<td><code>idLiquidacao</code>, data, valor, anulações, retenções</td>
+<td>(empenho, <code>idLiquidacao</code>)</td>
+</tr>
+<tr>
+<td><code>liquidacoes.retencoesLiquidacao</code></td>
+<td style="text-align: right;">251.431</td>
+<td>ano, data, valor retido</td>
+<td>(liquidação, posição)</td>
+</tr>
+<tr>
+<td><code>pagamentos</code></td>
+<td style="text-align: right;">482.142</td>
+<td>data, valor, tipo, banco, histórico, parcela</td>
+<td>(empenho, posição)</td>
+</tr>
+<tr>
+<td><code>pagamentos.retencoesPagamento</code></td>
+<td style="text-align: right;">24.182</td>
+<td>ano, data, valor retido</td>
+<td>só Içara e Urussanga; repetem as da liquidação</td>
+</tr>
+</tbody>
+</table>
+<p>Particularidades:</p>
+<ul>
+<li>Içara e Urussanga também têm <code>parcelas</code>, <code>liquidacoes.parcela</code> e <code>pagamentos.idLiquidacao</code>. Os demais municípios não têm esses campos.</li>
+<li>7 liquidações aparecem duas vezes no mesmo empenho com conteúdo idêntico. Outras 12 repetem o <code>idLiquidacao</code> com data ou valor diferente e são parcelas distintas.</li>
+<li>Em 1.465 registros (943 de Urussanga e 522 de Içara), o ano da data do empenho é diferente do exercício. São restos a pagar que esses dois portais listam de novo em cada exercício: os valores empenhado, liquidado e pago do exercício vêm zerados, os pagamentos têm valor zero e o pago aparece só como total em <code>valorPagoRestosEmpenho</code>. Em Urussanga, o mesmo empenho antigo aparece em até três exercícios, com IDs diferentes, e 290 desses registros repetem empenhos de 2023 em diante que já estão na base pelo ano de emissão. O tratamento os descarta.</li>
+</ul>
+<h3 id="diarias">Diárias<a class="headerlink" href="#diarias" title="Permanent link">&para;</a></h3>
+<p>21.684 registros, em 9 municípios (Urussanga não publica). Granularidade: uma diária, ou seja, um deslocamento.</p>
+<ul>
+<li><strong>Campos:</strong></li>
+<li>credor: <code>credor</code>, <code>cnpjCpfCredor</code>, <code>cargoCredor</code>, <code>matriculaCredor</code>;</li>
+<li>identificação: <code>nomeEntidade</code>, <code>ano</code>, <code>numeroDiaria</code>;</li>
+<li>viagem: <code>dataInicial</code>, <code>dataFinal</code>, <code>periodoDiarias</code>, <code>localOrigem</code>, <code>localDestino</code>, <code>finalidade</code>, <code>historico</code>;</li>
+<li>valores: <code>quantidade</code>, <code>valorUnitario</code>, <code>valorTotal</code>;</li>
+<li>veículo: <code>veiculo</code>, <code>tipoVeiculo</code>, <code>placaVeiculo</code>, <code>custoVeiculo</code>;</li>
+<li>outros: <code>fundamentoLegal</code>.</li>
+<li><strong>Chave candidata:</strong> (município, <code>_id</code>). O <code>numeroDiaria</code> se repete em deslocamentos diferentes (datas e destinos distintos). Só 7 registros são cópias idênticas.</li>
+</ul>
+<h3 id="receitas-e-despesas-extraorcamentarias">Receitas e despesas extraorçamentárias<a class="headerlink" href="#receitas-e-despesas-extraorcamentarias" title="Permanent link">&para;</a></h3>
+<p>10.091 registros, em 7 municípios (Balneário Rincão, Lauro Müller e Urussanga não publicam). Granularidade: uma conta extraorçamentária por exercício.</p>
+<ul>
+<li><strong>Campos:</strong> <code>numero</code>, <code>mascara</code>, <code>classificacao</code>, <code>fonteRecurso</code>, <code>movimentos</code> e <code>pagamentos</code>.</li>
+<li><strong>Chave candidata:</strong> (município, <code>_id</code>).</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Lista interna</th>
+<th style="text-align: right;">Registros</th>
+<th>Campos</th>
+<th>Chave candidata</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>pagamentos</code></td>
+<td style="text-align: right;">153.235</td>
+<td>número, data, valor, beneficiário (nome, CPF/CNPJ), histórico</td>
+<td>(registro, posição); o número se repete 63 vezes</td>
+</tr>
+<tr>
+<td><code>movimentos</code></td>
+<td style="text-align: right;">234.464</td>
+<td>id, número, documento, data, valor, histórico</td>
+<td>não usada (ver descartes)</td>
+</tr>
+</tbody>
+</table>
+<h3 id="despesas-orcamentarias">Despesas orçamentárias<a class="headerlink" href="#despesas-orcamentarias" title="Permanent link">&para;</a></h3>
+<p>8.608 dotações nos 10 municípios, com <code>empenhos</code>, <code>suplementacoes</code> e <code>fontesRecursos</code> internos. Granularidade: uma dotação por exercício. Chave candidata: (município, <code>_id</code>). Não entra no modelo.</p>
+<h2 id="atendenet">Atende.net<a class="headerlink" href="#atendenet" title="Permanent link">&para;</a></h2>
+<p>CSV em latin-1, separado por <code>;</code>, com todo campo entre aspas. Um arquivo por consulta e por ano. Os registros quebrados em várias linhas são remontados no tratamento (ver <a href="../coleta-amrec/#defeitos-encontrados-nos-csvs">Coleta da AMREC</a>).</p>
+<table>
+<thead>
+<tr>
+<th>Arquivo</th>
+<th style="text-align: right;">Treviso</th>
+<th style="text-align: right;">Morro da Fumaça</th>
+<th>Granularidade</th>
+<th>Chave candidata</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>empenho_emitido</code></td>
+<td style="text-align: right;">27.612</td>
+<td style="text-align: right;">43.004</td>
+<td>empenho</td>
+<td>(município, entidade, número, ano do empenho)</td>
+</tr>
+<tr>
+<td><code>liquidacao</code></td>
+<td style="text-align: right;">28.400</td>
+<td style="text-align: right;">66.181</td>
+<td>liquidação</td>
+<td>(município, entidade, empenho, número da liquidação)</td>
+</tr>
+<tr>
+<td><code>pagamentos</code></td>
+<td style="text-align: right;">34.636</td>
+<td style="text-align: right;">83.841</td>
+<td>ordem de pagamento ou retenção</td>
+<td>(município, entidade, empenho, número da ordem)</td>
+</tr>
+<tr>
+<td><code>diarias</code></td>
+<td style="text-align: right;">489</td>
+<td style="text-align: right;">4.635</td>
+<td>diária vinculada a empenho</td>
+<td>sem identificador próprio</td>
+</tr>
+<tr>
+<td><code>orcamento_despesa</code></td>
+<td style="text-align: right;">253</td>
+<td style="text-align: right;">371</td>
+<td>conta de despesa por entidade</td>
+<td>(município, entidade, conta, ano do arquivo)</td>
+</tr>
+</tbody>
+</table>
+<p>Colunas:</p>
+<ul>
+<li><strong>Empenhos (14 colunas):</strong></li>
+<li>identificação: Entidade, Empenho, Emissão;</li>
+<li>credor: Credor (nome), Credor (CPF/CNPJ);</li>
+<li>despesa: Descrição Despesa (elemento por extenso), Histórico/Objeto;</li>
+<li>licitação: número, ano, modalidade e fundamentação;</li>
+<li>valores: empenhado, liquidado e pago.</li>
+<li><strong>Liquidações (7 colunas):</strong> Entidade, Credor, Empenho, Liquidação, Data, Valor Liquidação, Espécie.</li>
+<li><strong>Pagamentos (14 colunas):</strong></li>
+<li>identificação: Entidade, Credor, Tipo Pessoa, Nº Ordem de Pagamento, Empenho, Data;</li>
+<li>licitação: número do processo, modalidade, bem ou serviço;</li>
+<li>pagamento: Histórico, Tipo Pagamento, Valor Pago;</li>
+<li>Ordem de Compra (número e ano).</li>
+<li><strong>Diárias:</strong> o layout muda entre os municípios.</li>
+<li>Treviso tem 8 colunas: Entidade, Credor, Cargo, Espécie, Empenho, Emissão, Valor Transporte, Valor Diárias.</li>
+<li>Morro da Fumaça tem 15: as de Treviso mais Objetivo, datas de início e fim, Destino, número de diárias, valor unitário e valor total.</li>
+<li><strong>Orçamento da despesa (6 colunas):</strong> Entidade, Conta, Descrição da Conta, Desdobramento, Elemento, Categoria Econômica. O valor fica na coluna do nível da conta.</li>
+</ul>
+<p>Particularidades:</p>
+<ul>
+<li>Nos números de empenho, o sufixo <code>-0</code> aparece só em Morro da Fumaça.</li>
+<li>Em Morro da Fumaça, a chave se repete em 9 liquidações e 28 pagamentos, sem que as linhas sejam idênticas. Há também 53 diárias idênticas. Esses casos são resolvidos no tratamento (#37).</li>
+<li>Em Treviso nenhuma chave se repete.</li>
+</ul>
+<h2 id="cpf-e-cnpj-na-origem">CPF e CNPJ na origem<a class="headerlink" href="#cpf-e-cnpj-na-origem" title="Permanent link">&para;</a></h2>
+<p>O Betha publica a maior parte dos documentos mascarados, e a máscara muda de um município para outro:</p>
+<table>
+<thead>
+<tr>
+<th>Formato publicado</th>
+<th style="text-align: right;">Registros de empenho</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CNPJ só com a raiz (<code>99.999.999/****-**</code>)</td>
+<td style="text-align: right;">292.026</td>
+</tr>
+<tr>
+<td>CNPJ completo</td>
+<td style="text-align: right;">104.299</td>
+</tr>
+<tr>
+<td>CPF com os 6 primeiros dígitos (<code>999.999.***-**</code>)</td>
+<td style="text-align: right;">31.471</td>
+</tr>
+<tr>
+<td>CPF completo</td>
+<td style="text-align: right;">14.824</td>
+</tr>
+<tr>
+<td>CPF com os 6 dígitos do meio (<code>***.999.999-**</code>)</td>
+<td style="text-align: right;">14.232</td>
+</tr>
+<tr>
+<td>CPF com os 3 primeiros dígitos (<code>999.***.***-**</code>)</td>
+<td style="text-align: right;">2.261</td>
+</tr>
+</tbody>
+</table>
+<p>Por isso o documento sozinho não identifica o credor. Em 1.485 casos, o mesmo documento mascarado pertence a pessoas diferentes no mesmo município. O credor é identificado pelo par (documento como publicado, nome normalizado).</p>
+<h2 id="base-anterior">Base anterior<a class="headerlink" href="#base-anterior" title="Permanent link">&para;</a></h2>
+<p>A base anterior vinha do ZIP de relatórios de Criciúma coletado em 07/11/2026 e era tratada pelo <code>src/limpar.py</code>. Ela foi substituída por esta coleta porque não permitia cumprir o requisito de 80% das tabelas com 10 mil linhas ou mais. O motivo está em <a href="../coleta-amrec/#por-que-a-base-mudou">Coleta da AMREC</a>.</p></div>
+            </div>
+        </div>
+
+        <footer class="col-md-12">
+            <hr>
+            <p>Documentation built with <a href="https://www.mkdocs.org/">MkDocs</a>.</p>
+        </footer>
+        <script src="../js/bootstrap.bundle.min.js"></script>
+        <script>
+            var base_url = "..",
+                shortcuts = {"help": 191, "next": 78, "previous": 80, "search": 83};
+        </script>
+        <script src="../js/base.js"></script>
+        <script src="../search/main.js"></script>
+
+        <div class="modal" id="mkdocs_search_modal" tabindex="-1" role="dialog" aria-labelledby="searchModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="searchModalLabel">Search</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>From here you can search these documents. Enter your search terms below.</p>
+                <form>
+                    <div class="form-group">
+                        <input type="search" class="form-control" placeholder="Search..." id="mkdocs-search-query" title="Type search term here">
+                    </div>
+                </form>
+                <div id="mkdocs-search-results" data-no-results-text="No results found"></div>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div><div class="modal" id="mkdocs_keyboard_modal" tabindex="-1" role="dialog" aria-labelledby="keyboardModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="keyboardModalLabel">Keyboard Shortcuts</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th style="width: 20%;">Keys</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="help shortcut"><kbd>?</kbd></td>
+                    <td>Open this help</td>
+                  </tr>
+                  <tr>
+                    <td class="next shortcut"><kbd>n</kbd></td>
+                    <td>Next page</td>
+                  </tr>
+                  <tr>
+                    <td class="prev shortcut"><kbd>p</kbd></td>
+                    <td>Previous page</td>
+                  </tr>
+                  <tr>
+                    <td class="search shortcut"><kbd>s</kbd></td>
+                    <td>Search</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div>
+
+    </body>
+</html>
