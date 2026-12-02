@@ -46,8 +46,8 @@ fato aponta para a versão válida na data de emissão do empenho. As tabelas `a
 ano, grupo e área, e o dashboard lê essas tabelas em vez de somar o fato inteiro. Os detalhes estão em
 [Camada Gold](gold.md).
 
-**Airflow e Spark em Docker na VM.** O pipeline começou num MVP local com MinIO ([MVP local](minio.md)) e foi para o
-Azure Data Lake Storage, para o lake não depender da máquina de um integrante. O Airflow orquestra as tarefas com
+**Airflow e Spark em Docker na VM, lake no Azure.** O lake fica no Azure Data Lake Storage, para não depender da
+máquina de um integrante. O Airflow orquestra as tarefas com
 agendamento, e o Spark com Delta roda no mesmo contêiner, em modo local. Os resultados de cada camada estão em
 [Validação no Azure](azure.md#validacao).
 

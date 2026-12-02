@@ -248,26 +248,6 @@ O valor unitário não é guardado, porque é valor ÷ quantidade. Treviso só p
 - **Tipo de pagamento e categoria do empenho ficam fora.** Ambos têm grafias diferentes em cada município (27 variações para o tipo de pagamento) e não acrescentam informação comparável.
 - **Restos a pagar anteriores a 2023.** Liquidações e pagamentos de empenhos emitidos antes do período ficam fora, porque o empenho de origem não está na base.
 
-## O que mudou em relação ao modelo anterior
-
-O [modelo anterior](modelagem.md) usava só Criciúma e também tinha 15 tabelas, mas só 3 delas passavam de 10 mil linhas.
-
-| Modelo anterior (Criciúma) | Modelo atual (AMREC) | Motivo |
-| --- | --- | --- |
-| `exercicio` | coluna `ano` | 4 linhas; o ano não determina nenhum outro atributo |
-| `orgao`, `unidade`, `subfuncao`, `recurso` | fora do modelo | não comparáveis entre municípios e abaixo de 10 mil linhas |
-| `elemento` (desdobramento local) | `elemento_despesa` (elemento nacional, 2 dígitos) | comparável entre os 12 municípios e deduzível no Atende.net |
-| `dotacao`, `empenho_dotacao`, `fonte_dotacao`, `suplementacao` | fora do modelo | 8.608 dotações nas 10 cidades do Betha; o Atende.net não publica dotação |
-| `emenda` | fora do modelo | 40 registros |
-| `empenho`, `diaria`, `credor`, `funcao` | mantidas, com novas colunas | |
-| — | `municipio`, `material`, `item_empenho`, `documento_fiscal`, `empenho_documento_fiscal`, `anulacao_empenho`, `liquidacao`, `retencao`, `pagamento`, `pagamento_extraorcamentario` | fases da despesa (liquidação, pagamento) e detalhes do empenho publicados pelo portal |
-
-Também mudaram três regras do modelo anterior:
-
-- **Valores derivados.** O modelo anterior guardava no empenho os valores liquidado e pago, como o portal publica. O atual os obtém das tabelas de liquidação e pagamento.
-- **Chave do empenho.** Antes era `(ano, id_origem)`; agora é um ID gerado, com `(ibge, id_origem)` como chave única, porque o ID do portal só é único dentro de cada município.
-- **Proteção de dados.** Antes, a cópia pública esvaziava o documento das emendas. Agora, CPF nunca é gravado completo em nenhuma tabela, e CNPJ é mantido, por ser dado público de empresa.
-
 ## Diferenças em relação à prática de mercado
 
 Duas escolhas deste modelo vêm do requisito do trabalho (pelo menos 80% das tabelas com 10 mil linhas ou mais), e não seriam feitas num banco de produção:
@@ -277,4 +257,4 @@ Duas escolhas deste modelo vêm do requisito do trabalho (pelo menos 80% das tab
 
 Nenhuma das duas fere a 3FN.
 
-Este é o modelo de **origem**, normalizado para garantir integridade. Para análise, o padrão é montar depois um modelo dimensional (fatos e dimensões), que desnormaliza de propósito a partir deste.
+Este é o modelo de **origem**, normalizado para garantir integridade. Para análise, o pipeline monta a partir dele um modelo dimensional (fatos e dimensões), que desnormaliza de propósito: ver [Camada Gold](gold.md).

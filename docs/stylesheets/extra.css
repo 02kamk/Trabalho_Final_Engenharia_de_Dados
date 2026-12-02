@@ -1,0 +1,57 @@
+/* Ajustes visuais sobre o tema Material. */
+
+/* Conteúdo um pouco mais largo: as tabelas da documentação têm várias colunas. */
+.md-grid {
+  max-width: 1360px;
+}
+
+/* Tabelas ocupam a largura toda e ganham listras leves. */
+.md-typeset .md-typeset__table {
+  display: block;
+}
+.md-typeset .md-typeset__table table:not([class]) {
+  display: table;
+  width: 100%;
+  font-size: 0.72rem;
+}
+.md-typeset table:not([class]) tbody tr:nth-child(even) {
+  background-color: var(--md-default-fg-color--lightest);
+}
+
+/* Cartões de números da página inicial. */
+.md-typeset .numeros > ul > li > p:first-child strong {
+  display: block;
+  font-size: 1.6rem;
+  line-height: 1.2;
+  color: var(--md-primary-fg-color);
+}
+[data-md-color-scheme="slate"] .md-typeset .numeros > ul > li > p:first-child strong {
+  color: var(--md-accent-fg-color);
+}
+
+/* Imagens com borda suave e centralizadas. */
+.md-typeset img {
+  border-radius: 6px;
+}
+.md-typeset p > a > img,
+.md-typeset p > img {
+  display: block;
+  margin: 0 auto;
+}
+
+/* Citações do topo das páginas (links das issues) mais discretas. */
+.md-typeset blockquote {
+  color: var(--md-default-fg-color--light);
+  border-left-color: var(--md-primary-fg-color);
+  font-size: 0.75rem;
+}
+
+/* Página inicial: quatro números numa linha e cartões de navegação em duas colunas. */
+@media screen and (min-width: 60em) {
+  .md-typeset .grid.numeros {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .md-typeset .grid.duas {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
