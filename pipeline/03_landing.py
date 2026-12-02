@@ -1,6 +1,6 @@
 """Ingestão incremental: Neon → Landing (CSV no Azure Data Lake Storage).
 
-Adaptação do databricks/03_landing_incremental.py (issue #12). Lê as 15 tabelas do esquema `origem` do Neon
+Issue #12. Lê as 15 tabelas do esquema `origem` do Neon
 por JDBC e grava em CSV bruto em <lake>/landing/<tabela>/run_id=<execução>/.
 
 Carga incremental: toda tabela da origem tem `atualizado_em`. A tabela de controle <lake>/controle/controle_landing

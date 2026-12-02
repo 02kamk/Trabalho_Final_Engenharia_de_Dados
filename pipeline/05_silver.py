@@ -1,6 +1,6 @@
 """Transformação: Bronze (Delta) → Silver (Delta no Azure Data Lake Storage).
 
-Adaptação do databricks/05_silver.py (issue #14). Lê <lake>/bronze/<tabela> (tudo como texto) e grava
+Issue #14. Lê <lake>/bronze/<tabela> (tudo como texto) e grava
 <lake>/silver/<tabela> com os tipos corretos e uma linha por chave.
 
 O que a Silver faz:

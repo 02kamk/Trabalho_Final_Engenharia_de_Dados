@@ -84,8 +84,7 @@ def ler_neon(spark, consulta):
 
 
 # ---------------------------------------------------------------------------------------------------------
-# Tabelas Delta no lake. No Databricks as tabelas tinham nome (workspace.amrec_silver.empenho); aqui cada
-# tabela é uma pasta: <lake>/<camada>/<tabela>. As tabelas de controle ficam na camada "controle".
+# Tabelas Delta no lake. Cada tabela é uma pasta: <lake>/<camada>/<tabela>. As tabelas de controle ficam na camada "controle".
 # ---------------------------------------------------------------------------------------------------------
 
 TABELAS_ORIGEM = [
@@ -113,7 +112,7 @@ FORMATO_TIMESTAMP = "yyyy-MM-dd'T'HH:mm:ss.SSSSSSXXX"
 
 
 def ler(spark, camada, tabela):
-    """Lê uma tabela Delta do lake (equivale ao spark.table do Databricks)."""
+    """Lê uma tabela Delta do lake."""
     return spark.read.format("delta").load(caminho(camada, tabela))
 
 
@@ -148,14 +147,14 @@ def garantir_tabela(spark, camada, tabela, esquema):
 
 
 def apagar(spark, caminho_completo):
-    """Apaga uma pasta do lake, com tudo dentro (equivale ao dbutils.fs.rm(..., recurse=True))."""
+    """Apaga uma pasta do lake, com tudo dentro."""
     jvm = spark.sparkContext._jvm
     pasta = jvm.org.apache.hadoop.fs.Path(caminho_completo)
     pasta.getFileSystem(spark.sparkContext._jsc.hadoopConfiguration()).delete(pasta, True)
 
 
 def publicar_referencia(spark, arquivo):
-    """Copia um arquivo de databricks/referencia/ (montado em /opt/airflow/referencia) para <lake>/referencia/.
+    """Copia um arquivo de referencia/ (montado em /opt/airflow/referencia) para <lake>/referencia/.
 
     Devolve o caminho do arquivo no lake. Assim os CSVs de referência também ficam no lake, versionados no Git.
     """
@@ -168,5 +167,5 @@ def publicar_referencia(spark, arquivo):
 
 
 def mostrar(df, linhas=100):
-    """Mostra um DataFrame no log (equivale ao display do Databricks)."""
+    """Mostra um DataFrame no log."""
     df.show(linhas, truncate=False)

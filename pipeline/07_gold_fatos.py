@@ -1,6 +1,6 @@
 """Gold: fatos e tabelas do dashboard no Azure Data Lake Storage.
 
-Adaptação do databricks/07_gold_fatos.py (issues #66, #16 e #18). Rode depois do 06_gold_dimensoes.py. Grava em
+Issues #66, #16 e #18. Rode depois do 06_gold_dimensoes.py. Grava em
 <lake>/gold/:
 
 | Tabela                       | Grão                    | Carga                                     |
@@ -20,8 +20,7 @@ anulacao_empenho.
 Dimensões no fato: cada empenho aponta para a versão da dimensão válida na data de emissão (SCD tipo 2). Sem
 função ou sem elemento, aponta para o membro -1 ("Não informada").
 
-O que mudou em relação ao Databricks: as tabelas são pastas no lake (comum.ler / comum.gravar /
-comum.tabela_delta) e o populacao_municipio.csv é copiado de databricks/referencia/ para <lake>/referencia/.
+O populacao_municipio.csv é copiado de referencia/ (no repositório) para <lake>/referencia/ e lido de lá.
 """
 
 import sys
@@ -171,7 +170,7 @@ print(f"fato_empenho: {linhas_fato:,} empenho(s) recalculado(s) "
 # ---------------------------------------------------------------------------------------------------------
 # fato_populacao
 #
-# População do IBGE por município e ano (databricks/referencia/populacao_municipio.csv, copiado para o lake).
+# População do IBGE por município e ano (referencia/populacao_municipio.csv, copiado para o lake).
 # 2023 usa o Censo 2022, porque o IBGE não publicou estimativa para 2023. O dado é externo e não passa pelo banco
 # de origem.
 # ---------------------------------------------------------------------------------------------------------
