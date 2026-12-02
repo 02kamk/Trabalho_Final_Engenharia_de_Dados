@@ -4,10 +4,9 @@
 > [#60](https://github.com/02kamk/Trabalho_Final_Engenharia_de_Dados/issues/60) e
 > [#61](https://github.com/02kamk/Trabalho_Final_Engenharia_de_Dados/issues/61) (Milestone 8: Infraestrutura na Azure).
 
-O pipeline saiu do Databricks. O data lake fica no **Azure Data Lake Storage Gen2**, e o **Airflow** e o **Spark**
-rodam em Docker na VM do grupo (Ubuntu no WSL). Os notebooks do Databricks estão sendo adaptados para scripts Python
-em `pipeline/`, com a mesma lógica: a Milestone 8 entregou a infraestrutura e a ingestão na **Landing**, e as
-Milestones 9 e 10 levaram a Bronze, a Silver e a Gold para o Azure. A arquitetura completa está em
+O data lake fica no **Azure Data Lake Storage Gen2**, e o **Airflow** e o **Spark** rodam em Docker na VM do grupo
+(Ubuntu no WSL). Cada camada é um script Python em `pipeline/`: a Milestone 8 entregou a infraestrutura e a
+ingestão na **Landing**, e as Milestones 9 e 10, a Bronze, a Silver e a Gold. A arquitetura completa está em
 [Arquitetura](arquitetura.md).
 
 ```text
@@ -43,7 +42,7 @@ autenticado com a chave de acesso da conta.
 | `controle/controle_silver` | Execuções da Landing já aplicadas na Silver | ✅ |
 | `gold/<tabela>` | Modelo estrela: dimensões com SCD tipo 2, `fato_empenho` e tabelas `agg_` (`pipeline/06_gold_dimensoes.py` e `07_gold_fatos.py`) | ✅ Executada no Azure (27/11) |
 | `controle/controle_gold` | Watermark de cada tabela da Silver lida pela Gold | ✅ |
-| `referencia/` | Cópias de `databricks/referencia/*.csv`, usadas pela Gold | ✅ |
+| `referencia/` | Cópias dos CSVs de `referencia/` do repositório, usadas pela Gold | ✅ |
 
 O modelo da Gold, as regras de negócio e os indicadores estão em [Camada Gold](gold.md).
 
@@ -54,21 +53,11 @@ tabela (o *watermark*). Cada execução consulta no Neon só as linhas com `atua
 roda no próprio Postgres, então só o que mudou é transferido. Tabela sem novidade não gera arquivo. O script lê de
 volta cada CSV gravado para conferir a quantidade de linhas e calcular o novo watermark.
 
-### O que mudou em relação ao Databricks
-
-| No Databricks | Aqui |
-| --- | --- |
-| Catálogo federado do Neon | Leitura por JDBC, com o filtro `atualizado_em > watermark` executado no próprio Postgres |
-| Volume `landing` e tabelas `workspace.amrec_*` | Pastas no Azure Data Lake Storage (`DeltaTable.forPath`) |
-| `sk` das dimensões como coluna de identidade | `sk` calculada no código: maior `sk` existente + 1, 2, 3... |
-| `dbutils`, `display`, `spark` pronto | Funções de `pipeline/comum.py` (`criar_spark`, `ler`, `gravar`, `apagar`, `mostrar`) |
-| Databricks Jobs | DAG `amrec_pipeline` do Airflow |
-
 ## Arquivos
 
 | Arquivo | O que é |
 | --- | --- |
-| `compose.pipeline.yml` | Sobe o Airflow (modo *standalone*) com o Spark, montando `dags/`, `pipeline/` e `databricks/referencia/` |
+| `compose.pipeline.yml` | Sobe o Airflow (modo *standalone*) com o Spark, montando `dags/`, `pipeline/` e `referencia/` |
 | `docker/airflow-spark/Dockerfile` | Airflow 3.4 + Java 17 (Eclipse Temurin) + PySpark 3.5.3 + delta-spark 3.2.1 |
 | `pipeline/comum.py` | Sessão Spark com Delta e acesso ao Azure, caminhos do lake, leitura do Neon e funções para ler e gravar tabelas Delta no lake (usadas também pelas próximas camadas) |
 | `pipeline/00_teste_conexao.py` | Teste de ponta a ponta: lê o Neon, grava, lê e faz MERGE numa tabela Delta em `_teste/` |
@@ -169,7 +158,7 @@ Neon). As seguintes leem só as linhas com `atualizado_em` maior que o watermark
 
 - **Silver (27/11/2026):** nas 15 tabelas, `linhas` é igual a `chaves_distintas`, ou seja, uma linha por chave. Na
   primeira execução, 13 tabelas foram gravadas e a `diaria` falhou: alguns registros têm o ano digitado errado na origem
-  (como `0024`), e o Spark fora do Databricks não grava datas anteriores a 1582 sem configuração. Depois de acrescentar
+  (como `0024`), e o Spark, por padrão, não grava em Parquet datas anteriores a 1582. Depois de acrescentar
   `spark.sql.parquet.datetimeRebaseModeInWrite` e `InRead` = `CORRECTED` no `pipeline/comum.py`, a nova execução gravou
   só a `diaria` e a `pagamento_extraorcamentario`, sem refazer as 13 que já estavam no controle.
 
@@ -186,8 +175,8 @@ Neon). As seguintes leem só as linhas com `atualizado_em` maior que o watermark
 
   ![Dimensões da Gold no Azure](img/azure/gold_dimensoes_azure.png)
 
-- **Fatos da Gold (27/11/2026):** **458.797 empenhos** e **R$ 11.488.211.116,97** de empenhado, os mesmos números do
-  Databricks (ver [Camada Gold](gold.md)). Na reexecução sem mudanças, 0 empenhos recalculados.
+- **Fatos da Gold (27/11/2026):** **458.797 empenhos** e **R$ 11.488.211.116,97** de empenhado, conferidos com a Silver
+  (ver [Camada Gold](gold.md)). Na reexecução sem mudanças, 0 empenhos recalculados.
 
   ![Fatos da Gold no Azure](img/azure/gold_fatos_azure.png)
 
@@ -201,7 +190,7 @@ Neon). As seguintes leem só as linhas com `atualizado_em` maior que o watermark
 
 ## Bronze: como executar no Azure
 
-O `pipeline/04_bronze.py` adapta o `databricks/04_bronze.py` (issue #13). O resultado da primeira carga está em
+O `pipeline/04_bronze.py` implementa a Bronze (issue #13). O resultado da primeira carga está em
 [Validação](#validacao).
 
 **Pré-requisitos:** os arquivos `.env` e `.env.neon` preenchidos (ver [Credenciais](#credenciais)) e a Landing já
@@ -235,7 +224,7 @@ e nada fica duplicado.
 
 ## Silver: como executar no Azure
 
-O `pipeline/05_silver.py` adapta o `databricks/05_silver.py` (issue #14), com as mesmas regras de tipagem, limpeza,
+O `pipeline/05_silver.py` implementa a Silver (issue #14), com as regras de tipagem, limpeza,
 conferência de qualidade, deduplicação por `atualizado_em` e MERGE pela chave primária.
 
 **Pré-requisito:** a Bronze já executada, com `controle/controle_bronze` preenchido.
@@ -258,7 +247,7 @@ não duplica linhas.
 
 ## Testes da Gold
 
-O `pipeline/08_testes_gold.py` adapta os testes da Gold feitos no Databricks (issue #55) e roda como última tarefa da DAG
+O `pipeline/08_testes_gold.py` tem os testes da Gold (issue #55) e roda como última tarefa da DAG
 (`testes_gold`), depois da `gold_fatos`. Ele só lê o lake, e cada teste conta as linhas com problema:
 
 | Situação | Quando |
@@ -290,7 +279,7 @@ O fim do log mostra os 4 indicadores de cada ano, a tabela com todos os testes e
 (`59 testes: X OK, Y falharam, Z aviso(s)`).
 
 **Resultado no Azure (28/11/2026):** com a Gold carregada pelo `06` e pelo `07` em 27/11, **59 testes, 58 OK, 0 falharam e 1
-aviso**, o mesmo resultado do Databricks. O aviso é o empenho com anulações maiores que o valor original, que já vem assim do
+aviso**. O aviso é o empenho com anulações maiores que o valor original, que já vem assim do
 portal.
 
 ![Resultado do 08_testes_gold no Azure](img/azure/testes_gold_azure.png)

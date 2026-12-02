@@ -4,32 +4,9 @@ Trabalho final de Engenharia de Dados.
 
 ## Descrição
 
-O projeto reúne as despesas públicas dos 12 municípios da Associação dos Municípios da Região Carbonífera (AMREC), em Santa Catarina, de 2023 a 2026, e as leva até um dashboard no Power BI, passando por um banco de origem e um data lake em camadas.
+O projeto reúne as despesas públicas dos 12 municípios da Associação dos Municípios da Região Carbonífera (AMREC), em Santa Catarina, de 2023 a 2026. Os dados são coletados nos portais de transparência, carregados num banco PostgreSQL no [Neon](https://neon.com) (15 tabelas em 3FN, 3,45 milhões de linhas) e levados por um pipeline com Airflow e Spark até um data lake em camadas no Azure Data Lake Storage (Landing, Bronze, Silver e Gold, com Delta Lake). A Gold alimenta um dashboard no Power BI.
 
-![Arquitetura do pipeline](docs/img/arquitetura.jpg)
-
-1. **Coleta:** [notebooks/coleta.ipynb](notebooks/coleta.ipynb) baixa, registro a registro, as despesas dos 10 municípios que publicam no portal Betha e confere os arquivos exportados manualmente do portal Atende.net de Treviso e Morro da Fumaça.
-2. **Tratamento:** [notebooks/tratamento.ipynb](notebooks/tratamento.ipynb) une as duas fontes, limpa e padroniza os dados, confere chaves e regras de domínio e gera um CSV por tabela.
-3. **Banco de origem:** os scripts em [sql/](sql) criam o esquema `origem` no [Neon](https://neon.com) (PostgreSQL), carregam os CSVs e validam o resultado. São 15 tabelas em 3FN e 3,45 milhões de linhas.
-4. **Pipeline:** o Airflow, em Docker, roda todo dia os scripts de [pipeline/](pipeline), que usam Spark com Delta Lake para levar ao Azure Data Lake Storage só o que mudou no Neon, camada por camada: Landing (CSV), Bronze, Silver e Gold (Delta). A Gold é um modelo estrela com dimensões SCD tipo 2, e a última tarefa roda 59 testes sobre ela.
-5. **Dashboard:** o relatório em [Power BI/](Power%20BI) lê as tabelas da Gold direto do Azure e mostra os 4 indicadores do projeto.
-
-Antes do Azure, o pipeline passou por um MVP local com MinIO e pelo Databricks Free Edition. Os dois ficam como registro em [MVP local](docs/minio.md) e [Lakehouse no Databricks](docs/databricks.md).
-
-| Pasta ou arquivo | Conteúdo |
-| --- | --- |
-| [notebooks/](notebooks) | Coleta (`coleta.ipynb`) e tratamento (`tratamento.ipynb`) |
-| [sql/](sql) | DDL do esquema `origem`, carga dos CSVs e validação |
-| [pipeline/](pipeline) | Scripts do pipeline: `03_landing.py` a `07_gold_fatos.py`, testes da Gold (`08_testes_gold.py`) e funções comuns (`comum.py`) |
-| [dags/amrec_pipeline.py](dags/amrec_pipeline.py) | DAG do Airflow, da Landing aos testes da Gold |
-| [compose.pipeline.yml](compose.pipeline.yml) | Airflow com Spark em Docker |
-| [docker/airflow-spark/](docker/airflow-spark) | Imagem do Airflow com Java 17, PySpark e Delta Lake |
-| [databricks/](databricks) | Notebooks da versão no Databricks e os arquivos de referência usados pela Gold (`referencia/`) |
-| [scripts/elemento_grupo.py](scripts/elemento_grupo.py) | Gera o `elemento_grupo.csv` (grupo de despesa de cada elemento) |
-| [Power BI/](Power%20BI) | Dashboard, salvo como projeto `.pbip` |
-| [compose.airflow.yml](compose.airflow.yml) | MVP local com MinIO (substituído) |
-| [.env.example](.env.example) | Modelo do `.env` com as variáveis do Azure |
-| [docs/](docs) | Documentação em MkDocs |
+Este README trata de como instalar e rodar o projeto. A arquitetura, o modelo de dados, a Gold e o dashboard estão descritos na [documentação](#documentação).
 
 ## Avisos
 
@@ -39,7 +16,6 @@ Antes do Azure, o pipeline passou por um MVP local com MinIO e pelo Databricks F
 - **O `sql/origem.sql` apaga e recria o esquema `origem`.** O banco é inteiramente reproduzido a partir dos CSVs; não guarde nada no esquema que não venha da carga.
 - **Limites do plano gratuito do Neon:** 1 GB de armazenamento (a base ocupa 771 MB) e 5 GB de transferência por mês. A primeira execução do pipeline transfere a base inteira, cerca de 0,5 GB; as seguintes, só o que mudou. Veja [Banco de origem](docs/banco.md#limites-do-plano-gratuito-do-neon).
 - **Credenciais.** A chave da conta do Azure fica no `.env` e a conexão com o Neon no `.env.neon`, os dois fora do Git. Não commite esses arquivos nem mostre as chaves em prints. Se uma chave vazar, gire-a no portal (Azure: **amreclakekm → Segurança + rede → Chaves de acesso**; Neon: redefinir a senha do usuário) e atualize o arquivo.
-- **Custo no Azure.** A conta de armazenamento tem um alerta de orçamento mensal. O Spark roda na VM do grupo, então o Azure cobra só o armazenamento e as operações no lake.
 
 ## Pré-requisitos
 
@@ -102,9 +78,11 @@ As versões do Airflow (3.4.0), do PySpark (3.5.3) e do Delta Lake (3.2.1) ficam
 
     O teste tem que terminar com `OK: Neon, Spark, Delta e Azure Data Lake Storage funcionando juntos.` Se parar com `JAVA_GATEWAY_EXITED`, veja [Como rodar](docs/azure.md#como-rodar).
 
+Depois de alterar o `.env`, o `.env.neon` ou o `compose.pipeline.yml`, recrie o contêiner: `docker compose -f compose.pipeline.yml up -d --force-recreate`.
+
 ## Como usar
 
-### Coletar, tratar e carregar o banco
+### 1. Coletar, tratar e carregar o banco
 
 Esta parte roda uma vez. Rode os dois notebooks em ordem, do início ao fim (**Restart & Run All**):
 
@@ -121,7 +99,7 @@ psql --dbname="$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f sql/carga.sql
 
 No Windows, os comandos para PowerShell estão em [Banco de origem](docs/banco.md).
 
-### Rodar o pipeline
+### 2. Orquestrar o pipeline no Airflow
 
 O painel do Airflow fica em <http://localhost:8080>, com o usuário `admin`. A senha é gerada pelo próprio Airflow:
 
@@ -129,90 +107,112 @@ O painel do Airflow fica em <http://localhost:8080>, com o usuário `admin`. A s
 docker compose -f compose.pipeline.yml exec airflow cat /opt/airflow/simple_auth_manager_passwords.json.generated
 ```
 
-A DAG `amrec_pipeline` roda todo dia às 06:00 enquanto o contêiner estiver ligado. Para rodar na hora, ligue a chave da DAG e clique em **▶ Trigger**. As tarefas são:
+A DAG `amrec_pipeline` ([dags/amrec_pipeline.py](dags/amrec_pipeline.py)) roda um script de [pipeline/](pipeline) por tarefa, nesta ordem. Uma tarefa só começa se a anterior terminou com sucesso:
 
-```text
-landing → bronze → silver → gold_dimensoes → gold_fatos → testes_gold
-```
+| Tarefa | Script | O que faz |
+| --- | --- | --- |
+| `landing` | `03_landing.py` | Lê do Neon só as linhas novas ou alteradas e grava CSV na Landing |
+| `bronze` | `04_bronze.py` | Grava em Delta as execuções novas da Landing |
+| `silver` | `05_silver.py` | Tipa, limpa, deduplica e faz MERGE pela chave |
+| `gold_dimensoes` | `06_gold_dimensoes.py` | Dimensões com SCD tipo 2 e `dim_data` |
+| `gold_fatos` | `07_gold_fatos.py` | `fato_empenho` incremental e as tabelas `agg_` do dashboard |
+| `testes_gold` | `08_testes_gold.py` | 59 testes da Gold; a tarefa falha se algum falhar |
 
-![DAG amrec_pipeline no Airflow](docs/img/azure/airflow_dag.png)
+| Configuração | Valor |
+| --- | --- |
+| Agendamento | Todo dia às 06:00 (America/Sao_Paulo), enquanto o contêiner estiver ligado |
+| Execuções simultâneas | 1 |
+| Novas tentativas | Nenhuma. Depois de corrigir uma falha, basta rodar de novo: nada é duplicado |
 
-Cada script também pode ser rodado sozinho, por exemplo a Silver:
+Para rodar na hora, ligue a chave da DAG no painel e clique em **▶ Trigger**. Cada script também pode ser rodado sozinho, por exemplo a Silver:
 
 ```bash
 docker compose -f compose.pipeline.yml exec airflow python /opt/airflow/pipeline/05_silver.py
 ```
 
-Para ver a carga incremental funcionando, altere uma linha no Neon e rode a DAG de novo: só essa linha passa pelas camadas, e a dimensão guarda a versão antiga e a nova.
+### 3. Ver a carga incremental
+
+Altere uma linha no Neon e rode a DAG de novo: só essa linha passa pelas camadas, e a dimensão guarda a versão antiga e a nova.
 
 ```sql
 UPDATE origem.municipio SET data_coleta = current_date WHERE ibge = '4218350';
 ```
 
-O resultado desse teste está em [Teste com UPDATE no Neon](docs/azure.md#teste-com-update-no-neon-scd-tipo-2-e-carga-incremental).
-
-### Abrir o dashboard
-
-Abra `Power BI/dashboard_amrec.pbip` no Power BI Desktop e clique em **Atualizar**. Na primeira vez, escolha **Chave da conta** e informe a chave da conta `amreclakekm`. O passo a passo está em [Dashboard](docs/dashboard.md#como-abrir).
-
-![Dashboard, ano de 2025](docs/img/dashboard/visao_geral.png)
-
-### Consultar o banco de origem
-
-Exemplo: quantidade de empenhos por município e exercício.
+Para conferir as versões do município na Gold:
 
 ```bash
-psql --dbname="$DATABASE_URL" -X -c "SELECT m.nome, e.ano, count(*) FROM origem.empenho e JOIN origem.municipio m USING (ibge) GROUP BY 1, 2 ORDER BY 1, 2;"
+docker compose -f compose.pipeline.yml exec airflow python -c "import sys; sys.path.insert(0, '/opt/airflow/pipeline'); from comum import criar_spark, ler, mostrar; s = criar_spark('consulta'); mostrar(ler(s, 'gold', 'dim_municipio').where(\"ibge = '4218350'\").orderBy('data_inicio'))"
 ```
 
-## Testes
+### 4. Abrir o dashboard
 
-A integridade dos dados é conferida em três pontos.
+Abra `Power BI/dashboard_amrec.pbip` no Power BI Desktop e clique em **Atualizar**. Na primeira vez, escolha **Chave da conta** e informe a chave da conta `amreclakekm`.
 
-**No tratamento.** O notebook só exporta os CSVs se todas as conferências passarem: chaves primárias e únicas sem repetição, nenhuma das 18 chaves estrangeiras com órfãos, regras de domínio, nenhum CPF completo e o critério de 80% das tabelas com 10 mil linhas ou mais.
-
-**Depois da carga do banco.** O [sql/validacao.sql](sql/validacao.sql) só faz leitura e mostra as linhas por tabela, as restrições do catálogo, os empenhos por município e exercício, CPFs completos (o esperado é 0) e o tamanho do esquema:
-
-```bash
-psql --dbname="$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f sql/validacao.sql
-```
-
-O resultado da carga de 17/11/2026 está em [Validação](docs/validacao.md).
-
-**No pipeline.** O [pipeline/08_testes_gold.py](pipeline/08_testes_gold.py) roda 59 testes sobre o lake, só com leitura: controle das cargas, estrutura das tabelas, versões das dimensões SCD tipo 2, fato igual à Silver, tabelas agregadas e os 4 indicadores. Ele é a última tarefa da DAG e falha se algum teste falhar. Para rodar sozinho:
-
-```bash
-docker compose -f compose.pipeline.yml exec airflow python /opt/airflow/pipeline/08_testes_gold.py
-```
-
-O fim do log mostra o resumo, por exemplo `59 testes: 58 OK, 0 falharam, 1 aviso(s)`. O que cada teste confere está em [Testes da Gold](docs/azure.md#testes-da-gold).
-
-## Documentação
-
-A documentação completa está publicada em <https://02kamk.github.io/Trabalho_Final_Engenharia_de_Dados/> e começa em [docs/index.md](docs/index.md):
-
-- [Arquitetura](docs/arquitetura.md): fluxo, decisões e tecnologias.
-- [Coleta da AMREC](docs/coleta-amrec.md): por que a base mudou, fontes avaliadas, coleta e defeitos encontrados nos arquivos.
-- [Fontes e inventário](docs/fontes.md): consultas usadas e descartadas, colunas, granularidade e chaves.
-- [Modelo de dados](docs/modelo.md): as 15 tabelas, colunas, chaves e decisões de normalização.
-- [Banco de origem](docs/banco.md): Neon, carga e limites do plano gratuito.
-- [Pipeline no Azure com Airflow](docs/azure.md): recursos no Azure, camadas, DAG, execução e evidências.
-- [Camada Gold](docs/gold.md): modelo dimensional, regras de negócio e indicadores.
-- [Dashboard](docs/dashboard.md): conexão com a Gold, modelo semântico e gráficos.
-- [Validação](docs/validacao.md): contagens, conferências e registros descartados.
-- [Lakehouse no Databricks](docs/databricks.md) e [MVP local](docs/minio.md): versões anteriores do pipeline.
-
-Para ver a documentação na máquina:
+### 5. Ver a documentação
 
 ```bash
 python -m mkdocs serve
 ```
 
-Ela fica em <http://127.0.0.1:8000>. Para publicar uma nova versão no GitHub Pages:
+Ela fica em <http://127.0.0.1:8000>. Para publicar uma nova versão no GitHub Pages, rode `python -m mkdocs gh-deploy` na branch `main`.
+
+## Testes
+
+**No tratamento.** O notebook só exporta os CSVs se todas as conferências passarem: chaves primárias e únicas sem repetição, nenhuma das 18 chaves estrangeiras com órfãos, regras de domínio, nenhum CPF completo e o critério de 80% das tabelas com 10 mil linhas ou mais.
+
+**Depois da carga do banco.** O [sql/validacao.sql](sql/validacao.sql) só faz leitura:
 
 ```bash
-python -m mkdocs gh-deploy
+psql --dbname="$DATABASE_URL" -X -v ON_ERROR_STOP=1 -f sql/validacao.sql
 ```
+
+**No pipeline.** O [pipeline/08_testes_gold.py](pipeline/08_testes_gold.py) roda 59 testes sobre o lake, só com leitura, e é a última tarefa da DAG. Para rodar sozinho:
+
+```bash
+docker compose -f compose.pipeline.yml exec airflow python /opt/airflow/pipeline/08_testes_gold.py
+```
+
+O fim do log mostra o resumo, por exemplo `59 testes: 58 OK, 0 falharam, 1 aviso(s)`.
+
+## Documentação
+
+A documentação completa está publicada em <https://02kamk.github.io/Trabalho_Final_Engenharia_de_Dados/> (fontes em [docs/](docs)):
+
+- [Arquitetura](docs/arquitetura.md): diagrama, fluxo, decisões e tecnologias.
+- [Coleta da AMREC](docs/coleta-amrec.md) e [Fontes e inventário](docs/fontes.md): fontes, coleta e defeitos encontrados nos arquivos.
+- [Modelo de dados](docs/modelo.md) e [Banco de origem](docs/banco.md): as 15 tabelas e a carga no Neon.
+- [Pipeline no Azure com Airflow](docs/azure.md): recursos no Azure, camadas, DAG, testes e evidências.
+- [Camada Gold](docs/gold.md): modelo dimensional, regras de negócio e indicadores.
+- [Dashboard](docs/dashboard.md): conexão com a Gold, indicadores e gráficos.
+- [Validação](docs/validacao.md): contagens e conferências da carga.
+- [MVP local](docs/minio.md): primeira versão do data lake, com MinIO.
+
+## Referências
+
+**Fontes dos dados**
+
+- Portal da Transparência Betha: <https://transparencia.betha.cloud/>
+- Portais da Transparência Atende.net de [Treviso](https://treviso.atende.net/transparencia/grupo/despesas) e [Morro da Fumaça](https://morrodafumaca.atende.net/transparencia/grupo/despesas)
+- IBGE, SIDRA, tabela 6579 (estimativas da população): <https://sidra.ibge.gov.br/tabela/6579>
+- IBGE, Censo Demográfico 2022 (população de 2023)
+- Portaria Interministerial STN/SOF nº 163/2001 (classificação da despesa por natureza: grupos e elementos)
+- Portaria MOG nº 42/1999 (classificação funcional: funções e subfunções)
+
+**Ferramentas**
+
+- Apache Airflow: <https://airflow.apache.org/docs/apache-airflow/stable/>
+- Apache Spark 3.5.3: <https://spark.apache.org/docs/3.5.3/>
+- Delta Lake (MERGE e SCD tipo 2): <https://docs.delta.io/latest/delta-update.html>
+- Azure Data Lake Storage Gen2: <https://learn.microsoft.com/azure/storage/blobs/data-lake-storage-introduction>
+- Conector ABFS do Hadoop: <https://hadoop.apache.org/docs/r3.3.4/hadoop-azure/abfs.html>
+- Docker Compose: <https://docs.docker.com/compose/>
+- Neon: <https://neon.com/docs/introduction>
+- Power Query, `DeltaLake.Table`: <https://learn.microsoft.com/powerquery-m/deltalake-table>
+- MkDocs: <https://www.mkdocs.org/>
+
+**Bibliografia**
+
+- KIMBALL, Ralph; ROSS, Margy. *The Data Warehouse Toolkit: The Definitive Guide to Dimensional Modeling*. 3. ed. Indianapolis: Wiley, 2013.
 
 ## Integrantes
 

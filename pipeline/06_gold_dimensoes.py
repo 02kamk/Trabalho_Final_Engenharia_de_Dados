@@ -1,6 +1,6 @@
 """Gold: dimensões (SCD tipo 2) no Azure Data Lake Storage.
 
-Adaptação do databricks/06_gold_dimensoes.py (issues #65, #16 e #17). Lê <lake>/silver/<tabela> e grava as
+Issues #65, #16 e #17. Lê <lake>/silver/<tabela> e grava as
 dimensões do modelo dimensional em <lake>/gold/<dimensao>. O modelo está descrito em docs/gold.md.
 
 | Dimensão               | Chave natural | Atributos                 | Origem                                              |
@@ -17,10 +17,8 @@ versão de cada chave vale desde 1900-01-01, para que os fatos anteriores à pri
 Membro desconhecido: dim_funcao e dim_elemento_despesa têm a linha sk = -1 ("Não informada"), usada pelos
 empenhos sem função (todo o Atende.net) ou sem elemento.
 
-O que mudou em relação ao Databricks:
-- As tabelas são pastas no lake (comum.ler / comum.gravar / comum.tabela_delta), não nomes no catálogo.
-- A sk não é mais uma coluna de identidade do Delta: é calculada aqui, como a maior sk existente + 1, 2, 3...
-- O elemento_grupo.csv é copiado de databricks/referencia/ para <lake>/referencia/ e lido de lá.
+A sk é calculada aqui, como a maior sk existente + 1, 2, 3... O elemento_grupo.csv é copiado de referencia/
+(no repositório) para <lake>/referencia/ e lido de lá.
 
 As dimensões são pequenas (12, 28 e 50 linhas), então cada execução compara a Silver inteira com a versão atual
 de cada chave. Reexecutar sem mudanças na origem não altera nada.
@@ -93,8 +91,8 @@ garantir_membro_desconhecido("dim_elemento_despesa",
 # - Com _chave_merge = nulo: não casam com nada e são INSERIDAS como a nova versão.
 # Chaves novas entram só uma vez e são inseridas com validade desde 1900-01-01.
 #
-# A sk das linhas inseridas é calculada antes do MERGE: maior sk existente + 1, 2, 3... (no Databricks era uma
-# coluna de identidade, que o Delta fora do Databricks não oferece de forma confiável).
+# A sk das linhas inseridas é calculada antes do MERGE: maior sk existente + 1, 2, 3... O Delta Lake open source
+# não tem coluna de identidade confiável para isso.
 # ---------------------------------------------------------------------------------------------------------
 
 def hash_atributos(atributos):
