@@ -9,5 +9,9 @@ Base de dados das despesas dos 12 municípios da Associação dos Municípios da
 | Modelo (15 tabelas em 3FN) | [Modelo de dados](modelo.md) · `sql/origem.sql` |
 | Tratamento | `notebooks/tratamento.ipynb` |
 | Carga e validação | [Banco de origem](banco.md) · [Validação](validacao.md) · `sql/carga.sql` · `sql/validacao.sql` |
-| Lakehouse e ingestão | [Lakehouse no Databricks](databricks.md) · `databricks/` |
-| MVP local (substituído) | [MinIO e Airflow](minio.md) · `dags/` · `compose.airflow.yml` |
+| Arquitetura | [Arquitetura](arquitetura.md) |
+| Pipeline (Landing, Bronze, Silver e Gold) | [Pipeline no Azure com Airflow](azure.md) · `pipeline/` · `dags/` · `compose.pipeline.yml` |
+| Modelo dimensional e indicadores | [Camada Gold](gold.md) |
+| Dashboard | [Dashboard](dashboard.md) · `Power BI/` |
+| Lakehouse no Databricks (substituído) | [Lakehouse no Databricks](databricks.md) · `databricks/` |
+| MVP local (substituído) | [MinIO e Airflow](minio.md) · `compose.airflow.yml` |
