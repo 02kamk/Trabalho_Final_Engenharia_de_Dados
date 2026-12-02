@@ -2,7 +2,7 @@
 
 Esta página documenta como criar o banco de origem e carregar os dados tratados. O modelo está em [Modelo de dados](modelo.md).
 
-O banco fica no [Neon](https://neon.com), um PostgreSQL gerenciado. A primeira versão do projeto usava o Supabase, cujo plano gratuito limita o banco a 500 MB; a base nova ocupa cerca de 770 MB, e o plano gratuito do Neon permite 1 GB por projeto.
+O banco fica no [Neon](https://neon.com), um PostgreSQL gerenciado. A base ocupa cerca de 770 MB, e o plano gratuito do Neon permite 1 GB por projeto (o do Supabase, por exemplo, limita a 500 MB).
 
 ## Visão geral
 

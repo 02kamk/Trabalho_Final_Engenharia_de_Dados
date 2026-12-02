@@ -1,17 +1,17 @@
 # Coleta da AMREC (2023–2026)
 
-Registro de trabalho da nova coleta, feita entre 16 e 17/11/2026. Serve de base para a documentação final: guarda o que foi decidido, o que foi descartado e por quê, e os defeitos encontrados nos arquivos de origem. As contagens finais por tabela entram depois do tratamento (#37) e da validação (#38).
+Registro da coleta, feita entre 16 e 17/11/2026: o que foi decidido, o que foi descartado e por quê, e os defeitos encontrados nos arquivos de origem. As contagens finais por tabela estão em [Validação](validacao.md).
 
-## Por que a base mudou
+## Por que os 12 municípios da AMREC
 
-A base anterior cobria só Criciúma, com 15 tabelas. Ela não atendia os requisitos do trabalho:
+A base precisava atender os requisitos do trabalho:
 
 - pelo menos 10 tabelas;
 - pelo menos 80% de **todas** as tabelas com 10.000 linhas ou mais;
 - modelo em 3FN;
 - período obrigatório de 2023 a 2026, sem reduzir.
 
-Com uma cidade só, as tabelas de cadastro (credor, dotação, elemento etc.) ficam pequenas. Não há como chegar a 80% sem quebrar a 3FN ou inflar tabelas artificialmente.
+Com uma cidade só, como Criciúma, as tabelas de cadastro (credor, dotação, elemento etc.) ficam pequenas. Não há como chegar a 80% sem quebrar a 3FN ou inflar tabelas artificialmente.
 
 ## Fontes avaliadas e descartadas
 
@@ -32,7 +32,7 @@ Os 12 municípios da AMREC, de 2023 a 2026 (2026 parcial).
 | --- | --- | --- | --- |
 | Balneário Rincão | 4220000 | Betha | Automatizada |
 | Cocal do Sul | 4204251 | Betha | Automatizada |
-| Criciúma | 4204608 | Betha | Automatizada (coleta anterior) |
+| Criciúma | 4204608 | Betha | Automatizada |
 | Forquilhinha | 4205456 | Betha | Automatizada |
 | Içara | 4207007 | Betha | Automatizada |
 | Lauro Müller | 4209607 | Betha | Automatizada |
@@ -133,7 +133,7 @@ Coleta concluída em 17/11/2026. Na conferência final do notebook, o total baix
 
 - "Ausente" significa que o portal do município não publica essa consulta.
 - A primeira passada terminou com cerca de 900 registros faltando, perdidos nas quedas de rede. A segunda passada recuperou todos.
-- Criciúma veio da coleta anterior (de 13/11, em `dados/brutos/detalhe/`), convertida para o mesmo formato. O notebook baixou só o que entrou no portal depois: 175 registros de execução e 32 diárias.
+- Criciúma foi baixada primeiro (em 13/11, em `dados/brutos/detalhe/`) e convertida para o mesmo formato. Na coleta de 16 e 17/11, o notebook baixou só o que entrou no portal depois: 175 registros de execução e 32 diárias.
 - Alguns registros baixados depois saíram do portal: 3 em Forquilhinha e 1 nas diárias de Criciúma. Eles continuam no arquivo, mas não entram na contagem do manifesto. A coleta grava a lista de IDs publicados em `<consulta>_ids.json`, e o tratamento usa só esses.
 - O código IBGE (`_ibge`) é gravado como texto. Os arquivos baixados pelo coletor antigo, que o gravava como número, foram convertidos.
 

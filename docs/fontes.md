@@ -140,7 +140,3 @@ O Betha publica a maior parte dos documentos mascarados, e a máscara muda de um
 | CPF com os 3 primeiros dígitos (`999.***.***-**`) | 2.261 |
 
 Por isso o documento sozinho não identifica o credor. Em 1.485 casos, o mesmo documento mascarado pertence a pessoas diferentes no mesmo município. O credor é identificado pelo par (documento como publicado, nome normalizado).
-
-## Base anterior
-
-A base anterior vinha do ZIP de relatórios de Criciúma coletado em 07/11/2026 e era tratada pelo `src/limpar.py`. Ela foi substituída por esta coleta porque não permitia cumprir o requisito de 80% das tabelas com 10 mil linhas ou mais. O motivo está em [Coleta da AMREC](coleta-amrec.md#por-que-a-base-mudou).
