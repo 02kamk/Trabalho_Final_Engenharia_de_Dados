@@ -1,6 +1,6 @@
 """Transformação: Landing (CSV) → Bronze (Delta no Azure Data Lake Storage).
 
-Adaptação do databricks/04_bronze.py (issue #13). Lê os CSVs de <lake>/landing/<tabela>/run_id=<execução>/ e
+Issue #13. Lê os CSVs de <lake>/landing/<tabela>/run_id=<execução>/ e
 grava uma tabela Delta por tabela da origem em <lake>/bronze/<tabela>.
 
 Regras da Bronze:

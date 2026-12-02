@@ -1,6 +1,6 @@
 """Testes da camada Gold no Azure Data Lake Storage.
 
-Adaptação do databricks/08_testes_gold.py (issue #55). Rode depois do 07_gold_fatos.py; na DAG amrec_pipeline é a
+Issue #55. Rode depois do 07_gold_fatos.py; na DAG amrec_pipeline é a
 última tarefa (testes_gold). Confere se as camadas rodaram até o fim e se a Gold está correta.
 
 O script só lê o lake. Cada teste conta as linhas com problema e vira uma linha no resultado:
@@ -21,7 +21,6 @@ O script só lê o lake. Cada teste conta as linhas com problema e vira uma linh
 | Agregados   | As tabelas agg_ somam o mesmo que o fato, por município e ano                                    |
 | Indicadores | Os 4 indicadores pela agg_ e direto pelo fato dão o mesmo valor                                  |
 
-O que mudou em relação ao Databricks: as tabelas são pastas no lake (comum.ler), e não nomes no catálogo.
 """
 
 import sys
@@ -158,7 +157,7 @@ for dim, (chave, sk, tabela_silver, atributos) in DIMENSOES.items():
     tabela = ler(spark, "gold", dim)
     versoes = tabela.where(F.col(chave).isNotNull())  # sem o membro -1
 
-    # Fora do Databricks a sk é calculada no 06 (maior sk + 1, 2, 3...), então a unicidade precisa ser conferida.
+    # A sk é calculada no 06 (maior sk + 1, 2, 3...), então a unicidade precisa ser conferida.
     registrar("Dimensões", f"{sk} repetida", repetidas(tabela, [sk]))
 
     atuais_por_chave = versoes.groupBy(chave).agg(F.sum(F.col("registro_atual").cast("int")).alias("atuais"))

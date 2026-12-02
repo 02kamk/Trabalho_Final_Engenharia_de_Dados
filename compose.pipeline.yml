@@ -22,7 +22,7 @@ services:
       - airflow-data:/opt/airflow
       - ./dags:/opt/airflow/dags:ro
       - ./pipeline:/opt/airflow/pipeline:ro
-      - ./databricks/referencia:/opt/airflow/referencia:ro
+      - ./referencia:/opt/airflow/referencia:ro
       # Cache dos pacotes Java do Spark (Delta, conector do Azure, driver do Postgres):
       # são baixados na primeira execução e reaproveitados depois.
       - spark-ivy:/home/airflow/.ivy2

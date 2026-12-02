@@ -1,4 +1,4 @@
-"""Gera databricks/referencia/elemento_grupo.csv: o grupo de natureza de despesa de cada elemento.
+"""Gera referencia/elemento_grupo.csv: o grupo de natureza de despesa de cada elemento.
 
 A base de origem guarda só o elemento (2 dígitos). O grupo (1 = Pessoal, 3 = Outras despesas correntes,
 4 = Investimentos...) está no segundo dígito do `mascaraElemento` do Betha, que o tratamento descartou.
@@ -17,7 +17,7 @@ from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
 BRUTOS = RAIZ / "dados" / "brutos" / "amrec"
-SAIDA = RAIZ / "databricks" / "referencia" / "elemento_grupo.csv"
+SAIDA = RAIZ / "referencia" / "elemento_grupo.csv"
 LIMITE = 0.95  # mesma regra usada no tratamento para inferir o elemento do Atende.net
 
 
