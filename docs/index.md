@@ -13,5 +13,4 @@ Base de dados das despesas dos 12 municípios da Associação dos Municípios da
 | Pipeline (Landing, Bronze, Silver e Gold) | [Pipeline no Azure com Airflow](azure.md) · `pipeline/` · `dags/` · `compose.pipeline.yml` |
 | Modelo dimensional e indicadores | [Camada Gold](gold.md) |
 | Dashboard | [Dashboard](dashboard.md) · `Power BI/` |
-| Lakehouse no Databricks (substituído) | [Lakehouse no Databricks](databricks.md) · `databricks/` |
 | MVP local (substituído) | [MinIO e Airflow](minio.md) · `compose.airflow.yml` |

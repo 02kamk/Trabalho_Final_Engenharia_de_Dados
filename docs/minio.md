@@ -1,7 +1,7 @@
 # Data lake no MinIO
 
 !!! note "MVP local substituído"
-    Esta página documenta o primeiro MVP do data lake, local, com MinIO e Airflow. O projeto migrou para o Databricks Free Edition (issue #48), descrito em [Lakehouse no Databricks](databricks.md). O MVP fica registrado aqui até a homologação da arquitetura cloud.
+    Esta página documenta o primeiro MVP do data lake, local, com MinIO e Airflow. O data lake passou para o Azure Data Lake Storage, descrito em [Pipeline no Azure com Airflow](azure.md). O MVP fica registrado aqui como a primeira versão.
 
 O Trabalho Final usa o bucket privado `datalake-amrec` no MinIO. Cada camada tem um prefixo na raiz do bucket.
 

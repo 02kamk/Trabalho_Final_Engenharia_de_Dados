@@ -21,7 +21,7 @@ camada, até a Gold que o Power BI lê.
 | Landing | Spark na VM → Azure | Neon, só linhas com `atualizado_em` maior que o watermark | CSV em `landing/<tabela>/run_id=<execução>/` | `pipeline/03_landing.py` |
 | Bronze | Spark na VM → Azure | Execuções novas da Landing | Delta em `bronze/<tabela>`, tudo em texto | `pipeline/04_bronze.py` |
 | Silver | Spark na VM → Azure | Execuções novas da Bronze | Delta tipado, limpo e sem duplicatas em `silver/<tabela>` | `pipeline/05_silver.py` |
-| Gold | Spark na VM → Azure | Silver e `referencia/` | Dimensões SCD tipo 2, `fato_empenho`, `fato_populacao` e tabelas `agg_` em `gold/<tabela>` | `pipeline/06_gold_dimensoes.py`, `pipeline/07_gold_fatos.py` |
+| Gold | Spark na VM → Azure | Silver e `referencia/` (CSVs do IBGE e do grupo de despesa) | Dimensões SCD tipo 2, `fato_empenho`, `fato_populacao` e tabelas `agg_` em `gold/<tabela>` | `pipeline/06_gold_dimensoes.py`, `pipeline/07_gold_fatos.py` |
 | Testes | Spark na VM | Controle, Silver e Gold | 59 testes; a tarefa falha se algum der `FALHOU` | `pipeline/08_testes_gold.py` |
 | Dashboard | Power BI Desktop | Tabelas Delta da Gold no Azure | Relatório com os 4 indicadores | `Power BI/` |
 
@@ -46,11 +46,10 @@ fato aponta para a versão válida na data de emissão do empenho. As tabelas `a
 ano, grupo e área, e o dashboard lê essas tabelas em vez de somar o fato inteiro. Os detalhes estão em
 [Camada Gold](gold.md).
 
-**Airflow e Spark em Docker na VM.** O pipeline começou num MVP local com MinIO ([MVP local](minio.md)) e passou pelo
-Databricks Free Edition ([Lakehouse no Databricks](databricks.md)). Ele saiu do Databricks e foi para o Azure com
-Airflow, que orquestra as tarefas com agendamento, e Spark com Delta rodando no mesmo contêiner, em modo local. Os
-notebooks do Databricks viraram os scripts de `pipeline/`, com a mesma lógica; a Gold no Azure deu os mesmos números
-do Databricks (ver [Validação no Azure](azure.md#validacao)).
+**Airflow e Spark em Docker na VM.** O pipeline começou num MVP local com MinIO ([MVP local](minio.md)) e foi para o
+Azure Data Lake Storage, para o lake não depender da máquina de um integrante. O Airflow orquestra as tarefas com
+agendamento, e o Spark com Delta roda no mesmo contêiner, em modo local. Os resultados de cada camada estão em
+[Validação no Azure](azure.md#validacao).
 
 **Power BI lendo direto a Gold.** O conector `DeltaLake.Table` lê as tabelas Delta do Azure Data Lake Storage sem
 banco intermediário (ver [Dashboard](dashboard.md#conexao-com-a-gold)).
