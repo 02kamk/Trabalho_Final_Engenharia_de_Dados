@@ -946,6 +946,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Validação">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#carga-completa-pela-dag-02122026" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Carga completa pela DAG (02/12/2026)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1283,6 +1300,23 @@
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="Validação">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#carga-completa-pela-dag-02122026" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Carga completa pela DAG (02/12/2026)
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -1699,6 +1733,32 @@ Neon). As seguintes leem só as linhas com <code>atualizado_em</code> maior que 
   <code>_teste</code> é do <code>00_teste_conexao.py</code> e não faz parte do pipeline.</li>
 </ul>
 <p><img alt="Container datalake-amrec no portal do Azure" src="../img/azure/container_azure.png" /></p>
+<h3 id="carga-completa-pela-dag-02122026">Carga completa pela DAG (02/12/2026)<a class="headerlink" href="#carga-completa-pela-dag-02122026" title="Permanent link">&para;</a></h3>
+<p>Ensaio da demonstração: a pipeline inteira rodou do zero pelo Airflow, de uma só vez.</p>
+<ol>
+<li><strong>Lake esvaziado:</strong> as pastas <code>landing</code>, <code>bronze</code>, <code>silver</code>, <code>gold</code> e <code>controle</code> foram apagadas no portal do Azure
+   (a <code>referencia</code> ficou). Sem controle, a próxima execução trata todas as tabelas como novas.</li>
+<li>
+<p><strong>DAG acionada:</strong> a <code>amrec_pipeline</code> rodou as 6 tarefas em sequência, todas com sucesso, em <strong>cerca de 20 minutos</strong>
+   no total.</p>
+<p><img alt="Execução da DAG amrec_pipeline no Airflow durante a carga completa" src="../img/azure/airflow_carga_completa.png" /></p>
+</li>
+<li>
+<p><strong>Landing:</strong> <code>watermark_anterior</code> vazio (<code>NULL</code>) nas 15 tabelas, ou seja, leitura do Neon inteiro: <strong>3.447.345
+   linhas</strong>, o mesmo total da <a href="../validacao/">Validação</a>, em 5 min 50 s.</p>
+<p><img alt="Log da Landing na carga completa: as 15 tabelas e as linhas lidas" src="../img/azure/landing_carga_completa.png" /></p>
+</li>
+<li>
+<p><strong>Gold:</strong> as 8 tabelas gravadas de novo no Azure, a última às 13:01. A <code>testes_gold</code> terminou verde: a tarefa falha se
+   qualquer um dos 59 testes falhar.</p>
+<p><img alt="Pasta gold no Azure depois da carga completa" src="../img/azure/gold_carga_completa.png" /></p>
+</li>
+<li>
+<p><strong>Dashboard:</strong> o Power BI Desktop atualizou a partir da Gold nova. Num computador em que o relatório nunca foi
+   aberto, a primeira atualização pede a credencial: escolha <strong>Chave da conta</strong> e informe a chave da conta
+   <code>amreclakekm</code>. Sem ela, o Power BI não consegue listar as pastas e mostra "Não há tabela Delta válida neste local".</p>
+</li>
+</ol>
 <h2 id="bronze-como-executar-no-azure">Bronze: como executar no Azure<a class="headerlink" href="#bronze-como-executar-no-azure" title="Permanent link">&para;</a></h2>
 <p>O <code>pipeline/04_bronze.py</code> implementa a Bronze (issue #13). O resultado da primeira carga está em
 <a href="#validacao">Validação</a>.</p>
