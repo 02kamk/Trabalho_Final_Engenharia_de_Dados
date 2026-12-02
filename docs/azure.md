@@ -187,6 +187,31 @@ Neon). As seguintes leem só as linhas com `atualizado_em` maior que o watermark
 
   ![Container datalake-amrec no portal do Azure](img/azure/container_azure.png)
 
+### Carga completa pela DAG (02/12/2026)
+
+Ensaio da demonstração: a pipeline inteira rodou do zero pelo Airflow, de uma só vez.
+
+1. **Lake esvaziado:** as pastas `landing`, `bronze`, `silver`, `gold` e `controle` foram apagadas no portal do Azure
+   (a `referencia` ficou). Sem controle, a próxima execução trata todas as tabelas como novas.
+2. **DAG acionada:** a `amrec_pipeline` rodou as 6 tarefas em sequência, todas com sucesso, em **cerca de 20 minutos**
+   no total.
+
+    ![Execução da DAG amrec_pipeline no Airflow durante a carga completa](img/azure/airflow_carga_completa.png)
+
+3. **Landing:** `watermark_anterior` vazio (`NULL`) nas 15 tabelas, ou seja, leitura do Neon inteiro: **3.447.345
+   linhas**, o mesmo total da [Validação](validacao.md), em 5 min 50 s.
+
+    ![Log da Landing na carga completa: as 15 tabelas e as linhas lidas](img/azure/landing_carga_completa.png)
+
+4. **Gold:** as 8 tabelas gravadas de novo no Azure, a última às 13:01. A `testes_gold` terminou verde: a tarefa falha se
+   qualquer um dos 59 testes falhar.
+
+    ![Pasta gold no Azure depois da carga completa](img/azure/gold_carga_completa.png)
+
+5. **Dashboard:** o Power BI Desktop atualizou a partir da Gold nova. Num computador em que o relatório nunca foi
+   aberto, a primeira atualização pede a credencial: escolha **Chave da conta** e informe a chave da conta
+   `amreclakekm`. Sem ela, o Power BI não consegue listar as pastas e mostra "Não há tabela Delta válida neste local".
+
 
 ## Bronze: como executar no Azure
 
