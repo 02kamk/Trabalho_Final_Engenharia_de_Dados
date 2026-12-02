@@ -1,6 +1,9 @@
 site_name: Despesas públicas da AMREC
+site_url: https://02kamk.github.io/Trabalho_Final_Engenharia_de_Dados/
+repo_url: https://github.com/02kamk/Trabalho_Final_Engenharia_de_Dados
 nav:
   - Projeto: index.md
+  - Arquitetura: arquitetura.md
   - Coleta da AMREC: coleta-amrec.md
   - Fontes e inventário: fontes.md
   - Modelo de dados: modelo.md
